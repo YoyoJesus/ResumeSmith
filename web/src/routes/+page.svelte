@@ -28,6 +28,7 @@
 		removeOwnedStorageKeys,
 		type StorageRemovalResult,
 	} from '$lib/clear-browser-data';
+	import { hasSeenStarPrompt, isResumeMostlyFilled, markStarPromptSeen } from '$lib/star-prompt';
 
 	import AppHeader from '$lib/components/AppHeader.svelte';
 	import BackupModal from '$lib/components/BackupModal.svelte';
@@ -36,6 +37,7 @@
 	import TemplateModal from '$lib/components/TemplateModal.svelte';
 	import OnetDrawer from '$lib/components/OnetDrawer.svelte';
 	import AppFooter from '$lib/components/AppFooter.svelte';
+	import StarToast from '$lib/components/StarToast.svelte';
 	import TabBar from '$lib/components/TabBar.svelte';
 	import PreviewPanel from '$lib/components/PreviewPanel.svelte';
 	import PersonalForm from '$lib/components/forms/PersonalForm.svelte';
@@ -73,6 +75,8 @@
 	let templateOpen = $state(false);
 	let tailorOpen = $state(false);
 	let showReviewBanner = $state(false);
+	let starToastOpen = $state(false);
+	let starPromptSeen = true;
 	let skipNextPersistence = false;
 	let estimatedOverOnePage = $derived(data.documentType === 'resume' && estimateOverOnePage(data));
 	let compiledPageCount = $derived(preview?.pages.length ?? null);
@@ -100,6 +104,7 @@
 		customTemplateStores.resume.loadFromStorage();
 		customTemplateStores.cv.loadFromStorage();
 		bibliographyStore.loadFromStorage();
+		starPromptSeen = hasSeenStarPrompt(window.localStorage);
 		const unsub = resumeStore.subscribe((val) => {
 			data = val;
 		});
@@ -125,6 +130,17 @@
 		}
 		resumeStore.set(data);
 		resumeStore.saveToStorage(snapshot);
+	});
+
+	function showStarPrompt() {
+		if (starPromptSeen) return;
+		starPromptSeen = true;
+		markStarPromptSeen(window.localStorage);
+		starToastOpen = true;
+	}
+
+	$effect(() => {
+		if (isResumeMostlyFilled(data)) showStarPrompt();
 	});
 
 	function clearBrowserData(): string | null {
@@ -157,6 +173,8 @@
 		textExportStatus = '';
 		compileError = null;
 		tailorOpen = false;
+		starToastOpen = false;
+		starPromptSeen = false;
 
 		const failed = [...localResult.failed, ...sessionResult.failed];
 		if (failed.length) {
@@ -326,6 +344,14 @@
 	<AppFooter />
 	<BackupModal bind:open={backupOpen} {data} onRestore={applyBackup} />
 	<ClearDataModal bind:open={clearDataOpen} onConfirm={clearBrowserData} />
-	<UploadModal bind:open={uploadOpen} documentType={data.documentType} onApplied={() => (showReviewBanner = true)} />
+	<UploadModal
+		bind:open={uploadOpen}
+		documentType={data.documentType}
+		onApplied={() => {
+			showReviewBanner = true;
+			showStarPrompt();
+		}}
+	/>
 	<TemplateModal bind:open={templateOpen} {data} currentTemplate={customTemplate} />
+	<StarToast bind:open={starToastOpen} />
 </div>
