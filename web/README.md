@@ -1,14 +1,9 @@
-# Application workspace
+# web
 
-This directory contains the deployable SvelteKit application for ResumeSmith. See the [project README](../README.md) for features, privacy behavior, setup, template requirements, and Vercel deployment guidance.
-
-Run all Node and npm commands from this directory:
+The ResumeSmith SvelteKit app. See the [project README](../README.md) for everything else.
 
 ```sh
 npm install
+cp .env.example .env
 npm run dev
 ```
-
-Copy `.env.example` to `.env` for local API-backed features. `OPENAI_API_KEY` enables resume extraction, AI tailoring, and DOCX template conversion; `ONET_API_KEY` enables O\*NET occupation search and details.
-
-Useful commands are `npm test`, `npm run check`, `npm run lint`, and `npm run build`.

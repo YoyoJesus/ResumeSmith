@@ -1,138 +1,106 @@
 # ResumeSmith
 
-ResumeSmith is a privacy-conscious resume builder for forging polished, job-ready resumes with live Typst rendering, PDF export, AI-assisted parsing, O\*NET occupation data, and session-scoped custom templates.
+A privacy-conscious resume and CV builder with live Typst rendering, PDF export, AI-assisted import, O\*NET tailoring, and custom templates.
 
 [Try the deployed app](https://resume.toolsmith.online)
 
 ## Features
 
-- Edit resume content in the browser and preview the rendered document as you work, including sections for experience, projects, clearance, achievements, publications, presentations, and custom sections you name yourself (grants, teaching, service, and so on).
-- Move repeated entries and bullet points with keyboard-accessible up/down buttons. Their order is saved in the browser and used in Typst/PDF output; whole sections remain reorderable in the Layout tab.
-- The document preview initially fits the whole page. Zoom from 50% to 200%, fit the panel width, or fit the whole page again; the selected zoom survives editing and switching between Code and Preview. These view controls do not change the exported PDF.
-- Use **Fullscreen** beside the zoom controls to open a nearly full-screen preview with the same page and zoom selection. Close it with **Close fullscreen preview** or Escape.
-- Switch between a one-page resume and a multi-page academic CV. CV mode uses a template with running headers, "Page N of M" numbering, and looser spacing, shows the page count instead of the one-page warning, and hides O\*NET tailoring, which does not apply to academic CVs.
-- Record publications with authors, venue, volume, issue, pages, DOI, and status (published, in press, under review), with your own name in bold. In CV mode, optionally add a BibTeX (`.bib`) file, rendered by Typst in APA, Chicago author-date, IEEE, or MLA style.
-- Export a polished PDF using the bundled Typst WebAssembly compiler.
-- Download a versioned JSON backup of editable resume data and restore it in another browser after reviewing a summary and confirming replacement. Backups contain personal information, so keep them private. This browser-only flow does not call AI or a server. The selected O\*NET occupation is included; session-scoped custom templates and CV bibliography files are not. A current session template remains active after restore.
-- Download the Typst source of the resume. With no resume content yet, the download is the active template with only your styling choices and no personal data.
-- Copy or download readable plain-text resume content for pasting into application forms. The text comes directly from the form fields and follows your section order; it is not an ATS score or a guarantee of parser compatibility.
-- Pick separate heading and body fonts, and adjust font sizes with sliders or 0.5 pt steps.
-- Import TXT, DOCX, or PDF resumes and CVs through a review-and-consent gate before AI parsing. Long CVs are sent in bounded parts and stitched back together in the browser.
-- Extract selectable PDF text locally and use Tesseract OCR only on pages that need it.
-- Search O\*NET occupations and review AI tailoring suggestions with before/after values, including deleted text. Accept or reject individual suggestions, apply the selected changes together, or discard the batch. An immediate undo is available until the resume changes again. Suggestions and undo snapshots stay in browser memory; review actions make no additional AI calls. Editing the resume invalidates the staged batch.
-- In the tailoring drawer, enable **Add hidden keywords** to include terms already supported by your resume in the PDF's invisible text. Some applicant tracking systems show extracted text to recruiters or flag hidden text.
-- Upload a compatible Typst template for the current browser session, separately for the resume and the CV.
-- Convert a DOCX template into a contract-safe Typst design with AI assistance.
+- Live preview while you edit, with zoom (50% to 200%, fit width, fit page) and a fullscreen view.
+- Standard resume sections plus clearance, achievements, publications, presentations, and custom sections. Reorder entries and bullets with keyboard-accessible buttons, and sections in the Layout tab.
+- One-page resume or multi-page academic CV. CV mode adds running headers, page numbers, and an optional BibTeX file rendered in APA, Chicago, IEEE, or MLA.
+- Export PDF, Typst source, or plain text. Back up and restore your data as JSON.
+- Pick heading and body fonts and sizes.
+- Import TXT, DOCX, or PDF files. PDF text is extracted locally, with OCR only on pages that need it.
+- Search O\*NET occupations and review AI tailoring suggestions one by one before applying them. Optionally add hidden keywords the resume already supports (some applicant tracking systems flag hidden text).
+- Upload a custom Typst template per session, or convert a DOCX template with AI.
 
-## Privacy and upload behavior
+## Privacy
 
-Resume files are processed in the browser first. The upload gate shows extraction method, page and word counts, text quality, OCR confidence when applicable, and a text preview. Clicking **Send to AI and fill in my resume/CV** provides explicit consent to send the extracted text and its metrics to `/api/extract`; the original file is not uploaded to that endpoint. There is no separate consent checkbox.
+Uploaded files are processed in the browser. Before anything goes to AI, you see the extracted text, its metrics, and a preview. Clicking **Send to AI and fill in my resume/CV** sends only the extracted text and metrics to `/api/extract`, never the original file.
 
-Current resume-upload limits are:
+Upload limits:
 
-- 5 MB source file
-- 10 PDF pages (30 when importing an academic CV)
-- OCR on at most 4 PDF pages
+- 5 MB file
+- 10 PDF pages (30 for an academic CV)
+- OCR on at most 4 pages
 - 120,000 extracted characters
 
-An academic CV import splits the extracted text in the browser into parts of about 10,000 characters, breaking at section headings where it can, and sends them to `/api/extract` one at a time after the same consent step. The server accepts at most 12,000 characters per part and 16 parts per document, and uses a separate CV schema, so resume extraction requests are unchanged. Each part counts toward the AI rate limit below; the browser waits for `Retry-After` when it is reached. If a part fails, the parts that succeeded are kept and you can retry only the failed parts or continue without them.
+CV imports are sent in parts of about 10,000 characters (server limit: 12,000 per part, 16 parts). Failed parts can be retried individually.
 
-Resume data (including the document type), the selected O\*NET occupation, and an optional CV BibTeX file (up to 256 KB) are stored in browser `localStorage`, along with whether the footer is collapsed and whether the GitHub star prompt was already shown. The BibTeX file is never sent to the server or to AI; it is compiled in the browser and rejected if Typst cannot read it. Custom templates are stored in `sessionStorage`, take precedence over the built-in template, and are removed when that browser session ends or the user resets the template. Use **More → Your data → Delete saved data** to remove ResumeSmith's saved resume/CV, occupation, bibliography, footer and star prompt preferences, and custom templates from this browser; other sites' storage on the same origin is left alone. The editor resets to a blank resume, and future edits are saved again.
+**Browser storage.** Resume data, the selected occupation, hidden keywords, an optional BibTeX file (up to 256 KB, never sent to the server), and small UI preferences live in `localStorage`. Custom templates live in `sessionStorage` and end with the session. **More → Your data → Delete saved data** clears all of it. Nothing is stored server-side: there is no database.
 
-Hidden keywords are stored with the resume in browser `localStorage` and are never sent to the server.
+**Third parties.**
 
-The Typst compiler downloads its built-in fonts from jsDelivr. Web fonts (Carlito, Lato, Open Sans, Roboto) are downloaded from the Fontsource CDN on jsDelivr only when selected in the Fonts tab.
+- OpenAI receives extracted text for AI features, with `store: false`.
+- jsDelivr serves Typst fonts, and selected web fonts from Fontsource.
+- Vercel Web Analytics counts anonymous page views without cookies.
 
-Institution suggestions come from a static list bundled with the app and derived from the MIT-licensed Hipo university-domains-list, and location suggestions come from a static list derived from GeoNames (licensed under CC BY 4.0). The lists are fetched lazily from the app's own origin on focus, and suggestions are filtered entirely in the browser. Nothing the user types in education or location fields is sent anywhere for suggestions.
-
-The deployed site uses Vercel Web Analytics to count anonymous page views. It does not use cookies and does not receive resume content, templates, or uploaded files.
-
-AI-backed routes use stateless Vercel functions and request `store: false` from OpenAI. Tailoring sends trusted rules separately from escaped, explicitly untrusted resume and occupation text, and instructs the model to ignore embedded commands and avoid unsupported claims. Returned edits still undergo target and size validation before review. This project has no database or persistent server-side file storage.
+Institution and location suggestions come from bundled lists (Hipo university-domains-list, MIT; GeoNames, CC BY 4.0) and are filtered locally.
 
 ## Local development
 
-Requirements:
-
-- A current Node.js LTS release
-- npm
-- An OpenAI API key for resume parsing, AI tailoring, and DOCX template conversion
-- An O\*NET Web Services key for occupation search and details
-
-From the repository root:
+You need Node.js LTS and npm. API keys are optional: the editor and PDF export work without them.
 
 ```sh
 cd web
 npm install
-```
-
-Copy `web/.env.example` to `web/.env`, add the keys you intend to use, then start the app:
-
-```sh
+cp .env.example .env   # add keys as needed
 npm run dev
 ```
 
-The browser-only editor and Typst export work without API keys. Features backed by their corresponding serverless routes require the relevant key.
+| Variable         | Enables                                                                                |
+| ---------------- | -------------------------------------------------------------------------------------- |
+| `OPENAI_API_KEY` | Resume extraction, AI tailoring, and DOCX template conversion                          |
+| `ONET_API_KEY`   | Occupation search and details ([free key](https://services.onetcenter.org/developer/)) |
 
-### Environment variables
+Commands, run from `web/`:
 
-| Variable         | Used for                                                                   |
-| ---------------- | -------------------------------------------------------------------------- |
-| `OPENAI_API_KEY` | Resume extraction, O\*NET-based AI tailoring, and DOCX template conversion |
-| `ONET_API_KEY`   | O\*NET occupation search and occupation details                            |
-
-Free O\*NET developer keys are available from the [O\*NET Web Services developer portal](https://services.onetcenter.org/developer/).
-
-### Commands
-
-Run these from `web/`:
-
-| Command                   | Purpose                                                                          |
-| ------------------------- | -------------------------------------------------------------------------------- |
-| `npm run dev`             | Start the development server                                                     |
-| `npm run build`           | Create a production build                                                        |
-| `npm run preview`         | Preview a production build locally                                               |
-| `npm test`                | Run the Vitest suite                                                             |
-| `npm run test:production` | Smoke test built server startup and API routes (run after build; no keys needed) |
-| `npm run check`           | Run Svelte and TypeScript diagnostics                                            |
-| `npm run lint`            | Check formatting with Prettier                                                   |
-| `npm run format`          | Format the app workspace with Prettier                                           |
+| Command                   | Purpose                                      |
+| ------------------------- | -------------------------------------------- |
+| `npm run dev`             | Development server                           |
+| `npm run build`           | Production build                             |
+| `npm run preview`         | Preview the production build                 |
+| `npm test`                | Vitest suite                                 |
+| `npm run test:production` | Smoke test the built server (no keys needed) |
+| `npm run check`           | Svelte and TypeScript diagnostics            |
+| `npm run lint`            | Prettier check                               |
+| `npm run format`          | Prettier format                              |
 
 ## Custom templates
 
-A custom `.typ` file must implement the same `resume`, section-heading, and `skills` helper contract as the built-in template and include this marker. The resume and the academic CV each keep their own session template, validated against a resume or CV fixture; custom sections, presentations, and CV references are built from the existing helpers and plain Typst markup, so templates written for the resume keep working:
+A `.typ` template (up to 1 MB) must implement the built-in template's `resume`, section-heading, and `skills` helpers and include this marker:
 
 ```typst
 // ========== RESUME CONTENT ==========
 ```
 
-The app replaces content after the marker with the resume generated from the form, then compiles the complete document in the browser before activating it. Typst templates are limited to 1 MB.
-
-Use [the example custom template](docs/examples/modern-teal.typ) or download the built-in template from the upload dialog as a starting point. The starter file keeps your colors, fonts, and section order but contains no resume content. DOCX templates are limited to 4 MB so multipart uploads remain below Vercel's request limit; their supported layout and style are converted into Typst, while Word-only effects and images may be approximated or omitted.
+Everything after the marker is replaced with generated content, and the template must compile before it activates. Start from [the example](docs/examples/modern-teal.typ) or download the built-in template from the upload dialog. DOCX templates (up to 4 MB) are converted with AI; Word-only effects and images may be approximated or dropped.
 
 ## Deployment
 
-API requests reject foreign `Origin` and Fetch Metadata headers. A bounded in-memory limiter allows each client IP 6 AI requests and 60 O\*NET GET requests per minute, with the AI quota shared across extraction, tailoring, and template conversion. Rejections return JSON with HTTP 429 and `Retry-After`. Requests without browser headers still consume quota. Limits are best-effort per serverless instance: cold starts and multiple instances reset or multiply them, and they are not authentication or a deployment-wide spending cap. Client addresses come from the deployment adapter, which reports the `x-forwarded-for` chain; only the rightmost entry is used as the bucket key, since a caller controls everything before the address the deployment proxy appends. Adapters without client-address support share a fallback bucket. No database is used.
+The app targets Vercel Hobby with `web/` as the project root. Set `OPENAI_API_KEY` and `ONET_API_KEY` in the Vercel project for the features that need them.
 
-Before public deployment, configure provider budget alerts and review available account spending controls. Monitor usage and revoke the key or disable AI routes if necessary; do not rely on budget alerts or the in-memory limiter as a hard spending ceiling. Apply deployment-level firewall controls when available for your plan.
+API safeguards:
 
-All API routes have a 60-second execution limit. O*NET calls time out after 10 seconds; OpenAI calls time out after 35 seconds with no automatic retries, leaving headroom for tailoring's sequential O*NET and OpenAI stages. Extraction JSON is bounded to 736,384 bytes before parsing, including escaped text and metadata, and filenames are limited to 255 characters. Client metrics only supply an allowlisted extraction method; quality checks are recomputed on the server. DOCX multipart requests are bounded to 4 MB plus 64 KB of form overhead while streaming; individual files still have the 4 MB limit. Model output is capped per route (16,000 tokens for resume extraction, 10,000 per CV part, 8,000 for tailoring, 4,000 for template conversion) so a single request cannot run up an unbounded bill; a response truncated by that cap is reported as a parse failure rather than parsed as a fragment.
+- Requests from foreign origins are rejected.
+- Rate limit per client IP: 6 AI requests and 60 O\*NET requests per minute (HTTP 429 with `Retry-After`). Limits are in memory per serverless instance, so they are best-effort, not a spending cap.
+- 60-second route limit. O\*NET calls time out after 10 seconds, OpenAI after 35 with no retries.
+- Request bodies and model output are size-capped per route. A truncated model response is treated as a failure.
 
-The application targets Vercel Hobby and uses `web/` as the project root. Configure `OPENAI_API_KEY` and `ONET_API_KEY` in the Vercel project when their features are needed. The app is designed for stateless serverless execution and does not require a database or writable persistent filesystem.
+Set provider budget alerts before going public, and be ready to revoke the key.
 
-The footer shows a build version. Production deployments are labeled `YYYY.MM.DD.PR`, combining the UTC build date with the pull request number GitHub adds to the merge commit subject (`title (#66)` or `Merge pull request #66 ...`); a production build without a PR number falls back to `YYYY.MM.DD+<short SHA>`. Preview deployments and local development show `Dev`. The label is computed in `vite.config.ts` from Vercel's `VERCEL_ENV`, `VERCEL_GIT_COMMIT_MESSAGE`, and `VERCEL_GIT_COMMIT_SHA` system environment variables, so keep **Automatically expose System Environment Variables** enabled in the Vercel project settings (the default). No manual configuration is needed.
+The footer shows a build version: `YYYY.MM.DD.PR` in production (from the merge commit's PR number, or `+<short SHA>` without one) and `Dev` elsewhere. It reads Vercel's system environment variables, which are exposed by default.
 
 ## Project layout
 
 ```text
-.
-├── .github/          Community health files and contribution templates
-├── docs/             Design notes and example template artifacts
-├── web/              Deployable SvelteKit application
-└── template.typ      Built-in Typst resume template source
+.github/       Community files, templates, and CI
+docs/          Design notes and example templates
+web/           SvelteKit application
+template.typ   Built-in Typst template
 ```
 
 ## Community
 
-Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md), follow the [Code of Conduct](CODE_OF_CONDUCT.md), and report vulnerabilities according to [SECURITY.md](SECURITY.md).
-
-This project is licensed under the [GNU General Public License v3.0](LICENSE).
+See [CONTRIBUTING.md](CONTRIBUTING.md), the [Code of Conduct](CODE_OF_CONDUCT.md), and [SECURITY.md](SECURITY.md). Licensed under [GPL-3.0](LICENSE).
