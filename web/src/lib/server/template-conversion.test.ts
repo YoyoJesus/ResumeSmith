@@ -103,6 +103,10 @@ describe('Typst generation from an AI design', () => {
 		expect(result.endsWith(`${TEMPLATE_CONTENT_MARKER}\n`)).toBe(true);
 	});
 
+	it('prints the location in the contact line only when it is set', () => {
+		expect(generateTypstTemplateFromDesign(DESIGN)).toContain('if location != "" { location },');
+	});
+
 	it('applies the inferred visual design', () => {
 		const result = generateTypstTemplateFromDesign(DESIGN);
 		expect(result).toContain('#let primary = rgb("0F766E")');
