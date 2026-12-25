@@ -24,6 +24,10 @@ export default defineConfig({
 	define: {
 		__APP_VERSION__: JSON.stringify(appVersion),
 	},
+	build: {
+		// Same as the Vite 7 default. vite-plugin-top-level-await otherwise falls back to Safari 14, which esbuild rejects.
+		target: ['chrome107', 'edge107', 'firefox104', 'safari16'],
+	},
 	optimizeDeps: {
 		exclude: ['@myriaddreamin/typst.ts'],
 	},
