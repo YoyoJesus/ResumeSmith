@@ -47,6 +47,8 @@ export interface OnetOccupation {
 	// Sections O*NET does not publish for this occupation. Rendered as
 	// "not published" rather than as an empty list, so the two are distinguishable.
 	unavailable: OnetSectionName[];
+	// True when a section failed to load (timeout, rate limit), so this report must not be cached.
+	incomplete?: boolean;
 }
 
 export const onetSectionLabels: Record<OnetSectionName, string> = {
