@@ -380,6 +380,7 @@ ${cv ? CV_SPACING : ''}
           #{
             let sepSpace = 0.2em
             let items = (
+              contact_item(location),
               contact_item(email, link-type: "mailto:"),
               contact_item(website, link-type: "https://"),
               contact_item(
@@ -412,6 +413,12 @@ ${cv ? CV_SPACING : ''}
 }`;
 }
 
+/** Typst rejects unknown named arguments, so `location` is only passed to templates whose `resume` declares it. */
+function acceptsLocation(template: string): boolean {
+	const parameters = /#let\s+resume\s*\(([\s\S]*?)\)\s*=/.exec(template)?.[1] ?? '';
+	return /(?:^|[\s,])location\s*:/.test(parameters.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, ''));
+}
+
 /**
  * Combines sanitized resume content with a compatible custom template or the built-in default. A
  * bibliography is only rendered in a CV.
@@ -442,6 +449,7 @@ export function generateTypstCode(
 		customSections,
 		hiddenKeywords,
 	} = data;
+	const passLocation = !customTemplate?.includes(RESUME_CONTENT_MARKER) || acceptsLocation(customTemplate);
 
 	const filledEducation = education.filter((e) => e.institution.trim() || e.degree.trim() || e.major.trim());
 	const filledProjects = projects.filter((p) => p.name.trim());
@@ -607,7 +615,7 @@ ${RESUME_CONTENT_MARKER}
   author-name: "${typstString(personalInfo.name)}",
   email: "${typstString(personalInfo.email)}",
   phone: "${typstString(personalInfo.phone)}",
-  website: "${typstString(website)}",
+${passLocation ? `  location: "${typstString(personalInfo.location.trim())}",\n` : ''}  website: "${typstString(website)}",
   linkedin-user-id: "${typstString(personalInfo.linkedin)}",
   github-username: "${typstString(personalInfo.github)}",
 )

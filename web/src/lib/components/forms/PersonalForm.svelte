@@ -46,6 +46,17 @@
 					oninput={() => clearHighlight('personalInfo.phone')}
 				/>
 			</div>
+			<div class="editor-span">
+				<label for={`${uid}-location`}>Location</label>
+				<input
+					id={`${uid}-location`}
+					type="text"
+					bind:value={data.personalInfo.location}
+					placeholder="City, Country"
+					class:ai-filled={aiFilled.has('personalInfo.location')}
+					oninput={() => clearHighlight('personalInfo.location')}
+				/>
+			</div>
 		</div>
 	</section>
 	<section class="editor-card" aria-labelledby={`${uid}-online`}>

@@ -8,6 +8,7 @@ import {
 } from './typst-generator';
 import { defaultResumeData, defaultFontSettings } from './types';
 import type { Presentation, Publication, ResumeData, WorkExperience } from './types';
+import { serializeResumeText } from './resume-text';
 import { typstMarkup } from './typst-escape';
 
 function baseData(clearance: ResumeData['clearance']): ResumeData {
@@ -43,6 +44,37 @@ describe('generateTypstCode hidden keywords', () => {
 });
 
 describe('generateTypstCode contact details', () => {
+	it('shows the imported location in both exports and removes it when cleared', () => {
+		const data = structuredClone(defaultResumeData);
+		data.personalInfo.location = '  Sample City  ';
+		expect(hasResumeContent(data)).toBe(true);
+		const code = generateTypstCode(data);
+		expect(code).toContain('contact_item(location),');
+		expect(code).toContain('location: "Sample City",');
+		expect(serializeResumeText(data)).toContain('Sample City');
+
+		data.personalInfo.location = '';
+		expect(generateTypstCode(data)).not.toContain('Sample City');
+		expect(serializeResumeText(data)).not.toContain('Sample City');
+	});
+
+	const withResume = (parameters: string) =>
+		`#let resume(${parameters}) = { body }\n#let work-heading(title, location: "") = {}\n${RESUME_CONTENT_MARKER}`;
+
+	it.each([
+		['declares it', '\n  margin: (top: 1in),\n  location: "",\n  body\n', true],
+		['does not declare it', '\n  margin: (top: 1in),\n  body\n', false],
+		['only mentions it in a block comment', '\n  /* location: "", */\n  body\n', false],
+		['only mentions it in a comment', '\n  // location: "",\n  body\n', false],
+	])('passes the location to a custom template only when resume %s', (_case, parameters, expected) => {
+		const data = structuredClone(defaultResumeData);
+		for (const location of ['', 'Sample City']) {
+			data.personalInfo.location = location;
+			const code = generateTypstCode(data, withResume(parameters));
+			expect(code.includes(`  location: "${location}",\n  website:`)).toBe(expected);
+		}
+	});
+
 	it.each(['https://jane.dev/cv', 'HTTP://jane.dev/cv', ' jane.dev/cv '])(
 		'drops the scheme from website %s because templates add it',
 		(website) => {
@@ -460,7 +492,7 @@ describe('typst download payload', () => {
 	it('treats default data and unrendered fields as having no content', () => {
 		const data = structuredClone(defaultResumeData);
 		expect(hasResumeContent(data)).toBe(false);
-		data.personalInfo.location = 'Nowhere';
+		data.personalInfo.location = '   ';
 		data.workExperience = [
 			{
 				id: 'w1',
