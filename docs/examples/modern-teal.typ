@@ -65,6 +65,7 @@
         link(target)[#value]
       }
       let items = (
+        if location != "" { location },
         linked(email, "mailto:" + email),
         linked(website, "https://" + website),
         linked(linkedin-user-id, "https://linkedin.com/in/" + linkedin-user-id),
