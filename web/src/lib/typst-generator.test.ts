@@ -64,6 +64,7 @@ describe('generateTypstCode contact details', () => {
 	it.each([
 		['declares it', '\n  margin: (top: 1in),\n  location: "",\n  body\n', true],
 		['does not declare it', '\n  margin: (top: 1in),\n  body\n', false],
+		['only mentions it in a block comment', '\n  /* location: "", */\n  body\n', false],
 		['only mentions it in a comment', '\n  // location: "",\n  body\n', false],
 	])('passes the location to a custom template only when resume %s', (_case, parameters, expected) => {
 		const data = structuredClone(defaultResumeData);

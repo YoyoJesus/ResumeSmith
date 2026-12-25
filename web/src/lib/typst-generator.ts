@@ -416,7 +416,7 @@ ${cv ? CV_SPACING : ''}
 /** Typst rejects unknown named arguments, so `location` is only passed to templates whose `resume` declares it. */
 function acceptsLocation(template: string): boolean {
 	const parameters = /#let\s+resume\s*\(([\s\S]*?)\)\s*=/.exec(template)?.[1] ?? '';
-	return /(?:^|[\s,])location\s*:/.test(parameters.replace(/\/\/.*$/gm, ''));
+	return /(?:^|[\s,])location\s*:/.test(parameters.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, ''));
 }
 
 /**
