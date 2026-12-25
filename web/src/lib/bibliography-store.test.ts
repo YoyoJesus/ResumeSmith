@@ -56,18 +56,20 @@ describe('bibliography store', () => {
 		expect(get(bibliographyStore)).toEqual(bibliography);
 	});
 
-	it('drops a stored bibliography that is malformed or no longer compiles', async () => {
+	it('drops a stored bibliography that is malformed', async () => {
 		vi.spyOn(console, 'error').mockImplementation(() => undefined);
 		window.localStorage.setItem(BIBLIOGRAPHY_STORAGE_KEY, '{not json');
 		await bibliographyStore.loadFromStorage();
 		expect(get(bibliographyStore)).toBeNull();
 		expect(window.localStorage.getItem(BIBLIOGRAPHY_STORAGE_KEY)).toBeNull();
+	});
 
+	it('keeps a stored bibliography that could not be compiled, without activating it', async () => {
 		window.localStorage.setItem(BIBLIOGRAPHY_STORAGE_KEY, JSON.stringify(bibliography));
-		vi.mocked(compileToPdf).mockRejectedValueOnce(new Error('broken'));
+		vi.mocked(compileToPdf).mockRejectedValueOnce(new Error('Failed to fetch'));
 		await bibliographyStore.loadFromStorage();
 		expect(get(bibliographyStore)).toBeNull();
-		expect(window.localStorage.getItem(BIBLIOGRAPHY_STORAGE_KEY)).toBeNull();
+		expect(JSON.parse(window.localStorage.getItem(BIBLIOGRAPHY_STORAGE_KEY)!)).toEqual(bibliography);
 	});
 
 	it('keeps a newer bibliography when an older load fails validation', async () => {

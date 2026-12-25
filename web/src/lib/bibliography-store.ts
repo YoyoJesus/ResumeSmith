@@ -66,11 +66,8 @@ function createBibliographyStore() {
 			}
 			const invalid = await validateBibliography(saved);
 			if (loadGeneration !== generation) return;
-			if (invalid) {
-				write(null);
-				return;
-			}
-			set(saved);
+			// Compiling also fails when the compiler or its fonts cannot be downloaded, so the saved file is kept.
+			if (!invalid) set(saved);
 		},
 		save: (bibliography: Bibliography) => write(bibliography),
 		clear: () => write(null),

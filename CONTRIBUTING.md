@@ -16,7 +16,7 @@ npm install
 npm run dev
 ```
 
-Use npm and the committed `package-lock.json`. Do not touch `bun.lock`.
+Use npm and the committed `package-lock.json`.
 
 ## Project rules
 

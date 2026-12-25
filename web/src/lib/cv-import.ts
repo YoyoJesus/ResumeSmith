@@ -8,6 +8,9 @@ const MAX_RETRY_WAIT_MS = 60_000;
 const DEFAULT_RETRY_WAIT_MS = 10_000;
 const FALLBACK_ERROR = "Can't reach the AI service. Check your connection and retry.";
 
+/** The AI credit is used up, so neither waiting nor sending more parts can help. */
+class QuotaExceededError extends Error {}
+
 export interface CvImportState {
 	chunks: CvChunk[];
 	results: (ExtractedCv | null)[];
@@ -38,14 +41,15 @@ function retryDelay(response: Response): number {
 	return Number.isFinite(seconds) && seconds > 0 ? Math.min(seconds * 1000, MAX_RETRY_WAIT_MS) : DEFAULT_RETRY_WAIT_MS;
 }
 
-async function errorMessage(response: Response): Promise<string> {
+async function responseError(response: Response): Promise<Error> {
 	try {
-		const body = await response.json();
-		if (typeof body?.error?.message === 'string') return body.error.message;
+		const { error } = await response.json();
+		if (typeof error?.message === 'string')
+			return error.code === 'quota_exceeded' ? new QuotaExceededError(error.message) : new Error(error.message);
 	} catch {
 		// Keep the fallback when the platform returns a non-JSON error page.
 	}
-	return FALLBACK_ERROR;
+	return new Error(FALLBACK_ERROR);
 }
 
 async function extractPart(
@@ -69,13 +73,15 @@ async function extractPart(
 				part: { index, total: state.chunks.length, context: chunk.context },
 			}),
 		});
-		if (response.status === 429 && attempt < MAX_RATE_LIMIT_RETRIES) {
+		if (!response.ok) {
+			const error = await responseError(response);
+			if (response.status !== 429 || error instanceof QuotaExceededError || attempt >= MAX_RATE_LIMIT_RETRIES)
+				throw error;
 			const delay = retryDelay(response);
 			deps.onProgress?.(`Waiting ${Math.ceil(delay / 1000)} seconds for the AI rate limit before ${label}...`);
 			await deps.wait(delay);
 			continue;
 		}
-		if (!response.ok) throw new Error(await errorMessage(response));
 		const body = (await response.json()) as { data?: ExtractedCv };
 		if (!body?.data) throw new Error(FALLBACK_ERROR);
 		return body.data;
@@ -96,6 +102,7 @@ export async function runCvImport(
 			next.errors[index] = null;
 		} catch (error) {
 			next.errors[index] = error instanceof Error ? error.message : FALLBACK_ERROR;
+			if (error instanceof QuotaExceededError) break;
 		}
 	}
 	return next;

@@ -11,6 +11,10 @@ import {
 	searchOccupations,
 	fetchOccupation,
 } from './onet';
+import { GET as getOccupation } from '../../routes/api/onet/occupation/[code]/+server';
+import { ONET_CACHE_CONTROL } from './onet-route';
+
+vi.mock('$env/dynamic/private', () => ({ env: { ONET_API_KEY: 'test-key' } }));
 
 const KEY = 'test-key';
 
@@ -222,6 +226,21 @@ describe('fetchOccupation', () => {
 		expect(occ.abilities).toEqual([]);
 		expect(occ.unavailable).toContain('abilities');
 		expect(occ.tasks).toHaveLength(1); // the rest still came through
+	});
+
+	it('caches a report whose missing section O*NET does not publish', async () => {
+		const { '/summary/abilities': _dropped, ...withoutAbilities } = full;
+		stubFetch(withoutAbilities);
+		const response = await getOccupation({ params: { code: '15-1252.00' } } as never);
+		expect(response.headers.get('cache-control')).toBe(ONET_CACHE_CONTROL);
+	});
+
+	it.each([429, 503])('does not cache a report whose section failed with %i', async (status) => {
+		stubFetch({ ...full, '/summary/tasks': { status } });
+		const response = await getOccupation({ params: { code: '15-1252.00' } } as never);
+		expect(response.status).toBe(200);
+		expect((await response.json()).occupation.unavailable).toEqual(['tasks']);
+		expect(response.headers.get('cache-control')).toBe('no-store');
 	});
 
 	it('fails the whole request when the overview itself is unavailable', async () => {

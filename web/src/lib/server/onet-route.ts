@@ -25,6 +25,6 @@ export function onetFail(e: unknown): Response {
 	return json({ error: { code: err.code, message: err.message } }, { status: err.status });
 }
 
-export function onetOk(body: unknown): Response {
-	return json(body, { headers: { 'Cache-Control': ONET_CACHE_CONTROL } });
+export function onetOk(body: unknown, cacheable = true): Response {
+	return json(body, { headers: { 'Cache-Control': cacheable ? ONET_CACHE_CONTROL : 'no-store' } });
 }

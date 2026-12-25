@@ -160,12 +160,19 @@ export async function searchOccupations(keyword: string, key: string): Promise<O
 	}
 }
 
-// A section that O*NET does not publish for this occupation resolves to null
-// rather than rejecting, so one missing section can't sink the whole report.
-async function section<T>(path: string, key: string, normalize: (raw: unknown) => T): Promise<T | null> {
+// A section that O*NET does not publish for this occupation, or that failed to
+// load, resolves to null rather than rejecting, so one missing section can't
+// sink the whole report. Only the second case calls onFailure.
+async function section<T>(
+	path: string,
+	key: string,
+	normalize: (raw: unknown) => T,
+	onFailure: () => void,
+): Promise<T | null> {
 	try {
 		return normalize(await onetFetch(path, key));
-	} catch {
+	} catch (err) {
+		if (!(err instanceof HttpError) || mapOnetError(err).code !== 'not_found') onFailure();
 		return null;
 	}
 }
@@ -176,14 +183,24 @@ export async function fetchOccupation(code: string, key: string): Promise<OnetOc
 	const base = `/online/occupations/${code}`;
 	const page = `?start=1&end=${PAGE_END}`;
 
+	let incomplete = false;
+	const onFailure = () => {
+		incomplete = true;
+	};
+
 	const overviewPromise = onetFetch(`${base}/`, key);
 	const sections = {
-		tasks: section(`${base}/summary/tasks${page}`, key, normalizeItems),
-		detailedWorkActivities: section(`${base}/summary/detailed_work_activities${page}`, key, normalizeActivities),
-		technologySkills: section(`${base}/summary/technology_skills${page}`, key, normalizeTechnology),
-		skills: section(`${base}/summary/skills${page}`, key, normalizeElements),
-		knowledge: section(`${base}/summary/knowledge${page}`, key, normalizeElements),
-		abilities: section(`${base}/summary/abilities${page}`, key, normalizeElements),
+		tasks: section(`${base}/summary/tasks${page}`, key, normalizeItems, onFailure),
+		detailedWorkActivities: section(
+			`${base}/summary/detailed_work_activities${page}`,
+			key,
+			normalizeActivities,
+			onFailure,
+		),
+		technologySkills: section(`${base}/summary/technology_skills${page}`, key, normalizeTechnology, onFailure),
+		skills: section(`${base}/summary/skills${page}`, key, normalizeElements, onFailure),
+		knowledge: section(`${base}/summary/knowledge${page}`, key, normalizeElements, onFailure),
+		abilities: section(`${base}/summary/abilities${page}`, key, normalizeElements, onFailure),
 	};
 
 	let overview: Raw;
@@ -219,5 +236,6 @@ export async function fetchOccupation(code: string, key: string): Promise<OnetOc
 		knowledge: knowledge ?? [],
 		abilities: abilities ?? [],
 		unavailable,
+		incomplete,
 	};
 }

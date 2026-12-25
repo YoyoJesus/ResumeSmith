@@ -14,7 +14,8 @@ export const GET: RequestHandler = async ({ params }) => {
 
 	try {
 		// One request from the browser; the seven-way O*NET fan-out happens here.
-		return onetOk({ occupation: await fetchOccupation(code, key) });
+		const occupation = await fetchOccupation(code, key);
+		return onetOk({ occupation }, !occupation.incomplete);
 	} catch (err) {
 		return onetFail(err);
 	}

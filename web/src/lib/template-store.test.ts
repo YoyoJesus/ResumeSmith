@@ -100,19 +100,22 @@ describe('custom Typst templates', () => {
 		expect(window.sessionStorage.getItem(TEMPLATE_STORAGE_KEY)).toBeNull();
 	});
 
-	it('does not activate a stored template that fails the full compile gate', async () => {
-		const template = { name: 'broken.typ', source: VALID_TEMPLATE.replace('#let skills(body)', '#let skills()') };
+	it('keeps a stored template that could not be compiled, without activating it', async () => {
+		const template = { name: 'mine.typ', source: VALID_TEMPLATE };
 		window.sessionStorage.setItem(TEMPLATE_STORAGE_KEY, JSON.stringify(template));
-		vi.mocked(compileToPdf).mockRejectedValueOnce(new Error('unexpected argument'));
+		vi.mocked(compileToPdf).mockRejectedValueOnce(new Error('Failed to fetch'));
 
 		await customTemplateStore.loadFromStorage();
 
 		expect(get(customTemplateStore)).toBeNull();
-		expect(window.sessionStorage.getItem(TEMPLATE_STORAGE_KEY)).toBeNull();
+		expect(JSON.parse(window.sessionStorage.getItem(TEMPLATE_STORAGE_KEY)!)).toEqual(template);
 	});
 
-	it('removes stored data with an invalid template shape', async () => {
-		window.sessionStorage.setItem(TEMPLATE_STORAGE_KEY, JSON.stringify({ name: 'broken.typ' }));
+	it.each([
+		['shape', { name: 'broken.typ' }],
+		['source', { name: 'broken.typ', source: 'no marker or helpers' }],
+	])('removes stored data with an invalid template %s', async (_label, stored) => {
+		window.sessionStorage.setItem(TEMPLATE_STORAGE_KEY, JSON.stringify(stored));
 
 		await customTemplateStore.loadFromStorage();
 
