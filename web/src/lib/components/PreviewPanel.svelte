@@ -8,12 +8,14 @@
 		showCode,
 		typstCode,
 		preview,
+		previewError,
 		isPreviewLoading,
 		documentLabel,
 	}: {
 		showCode: boolean;
 		typstCode: string;
 		preview: CompiledPreview | null;
+		previewError: string | null;
 		isPreviewLoading: boolean;
 		documentLabel: string;
 	} = $props();
@@ -77,8 +79,14 @@
 				<div class="flex items-center justify-center h-full text-gray-400">
 					<span>Compiling preview...</span>
 				</div>
-			{:else if preview}
+			{:else if preview && !previewError}
 				<PaginatedPreview {preview} {documentLabel} bind:pageIndex bind:zoom onexpand={openFullscreen} />
+			{:else if previewError}
+				<div class="flex items-center justify-center h-full px-4">
+					<p class="max-w-md rounded border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
+						The preview could not be compiled: {previewError}
+					</p>
+				</div>
 			{:else}
 				<div class="flex items-center justify-center h-full text-gray-400">
 					<span>Preview will appear here</span>
@@ -103,8 +111,14 @@
 				>
 			</div>
 			<div class="min-h-0 flex-1">
-				{#if preview}
+				{#if preview && !previewError}
 					<PaginatedPreview {preview} {documentLabel} bind:pageIndex bind:zoom expanded />
+				{:else if previewError}
+					<div class="flex h-full items-center justify-center px-4">
+						<p class="max-w-md rounded border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
+							The preview could not be compiled: {previewError}
+						</p>
+					</div>
 				{:else}
 					<p class="text-center text-white">{isPreviewLoading ? 'Compiling preview...' : 'Preview will appear here'}</p>
 				{/if}

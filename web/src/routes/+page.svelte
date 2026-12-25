@@ -20,6 +20,7 @@
 	import { customTemplateStores, type CustomTemplate } from '$lib/template-store';
 	import { createPreviewScheduler } from '$lib/preview-scheduler';
 	import { bibliographyStore } from '$lib/bibliography-store';
+	import { compileErrorMessage } from '$lib/bibliography';
 	import { resetHighlights } from '$lib/ai-highlight';
 	import type { ResumeBackup } from '$lib/resume-backup';
 	import {
@@ -68,6 +69,7 @@
 	let bibliography = $derived(data.documentType === 'cv' ? $bibliographyStore : null);
 	let typstCode = $derived(generateTypstCode(data, customTemplate?.source, bibliography));
 	let preview = $state<CompiledPreview | null>(null);
+	let previewError = $state<string | null>(null);
 	let isPreviewLoading = $state(false);
 	let uploadOpen = $state(false);
 	let backupOpen = $state(false);
@@ -86,8 +88,14 @@
 			preview = null;
 			isPreviewLoading = true;
 		},
-		onResult: (compiled) => (preview = compiled),
-		onError: (error) => console.error('SVG preview failed:', error),
+		onResult: (compiled) => {
+			previewError = null;
+			preview = compiled;
+		},
+		onError: (error) => {
+			console.error('SVG preview failed:', error);
+			previewError = compileErrorMessage(error);
+		},
 		onSettled: () => (isPreviewLoading = false),
 	});
 
@@ -172,6 +180,7 @@
 		showReviewBanner = false;
 		textExportStatus = '';
 		compileError = null;
+		previewError = null;
 		tailorOpen = false;
 		starToastOpen = false;
 		starPromptSeen = false;
@@ -335,6 +344,7 @@
 				{showCode}
 				{typstCode}
 				{preview}
+				{previewError}
 				{isPreviewLoading}
 				documentLabel={data.documentType === 'cv' ? 'CV' : 'Resume'}
 			/>
