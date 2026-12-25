@@ -42,4 +42,30 @@ describe('createPreviewScheduler', () => {
 		expect(onResult).toHaveBeenCalledExactlyOnceWith(preview('new'));
 		expect(onSettled).toHaveBeenCalledOnce();
 	});
+
+	it('ignores stale failures and recovers from a current failure on the next edit', async () => {
+		vi.useFakeTimers();
+		const first = deferred<CompiledPreview>();
+		const compile = vi
+			.fn()
+			.mockImplementationOnce(() =>
+				first.promise.then(() => {
+					throw new Error('old');
+				}),
+			)
+			.mockRejectedValueOnce(new Error('current'))
+			.mockResolvedValueOnce(preview('fixed'));
+		const onError = vi.fn();
+		const onResult = vi.fn();
+		const scheduler = createPreviewScheduler(compile, { onInvalidate: vi.fn(), onResult, onSettled: vi.fn(), onError });
+		scheduler.schedule('old');
+		await vi.advanceTimersByTimeAsync(300);
+		scheduler.schedule('current');
+		first.resolve(preview('old'));
+		await vi.advanceTimersByTimeAsync(300);
+		expect(onError).toHaveBeenCalledExactlyOnceWith(new Error('current'));
+		scheduler.schedule('fixed');
+		await vi.advanceTimersByTimeAsync(300);
+		expect(onResult).toHaveBeenCalledExactlyOnceWith(preview('fixed'));
+	});
 });

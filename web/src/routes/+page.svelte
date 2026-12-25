@@ -68,6 +68,7 @@
 	let bibliography = $derived(data.documentType === 'cv' ? $bibliographyStore : null);
 	let typstCode = $derived(generateTypstCode(data, customTemplate?.source, bibliography));
 	let preview = $state<CompiledPreview | null>(null);
+	let previewFailed = $state(false);
 	let isPreviewLoading = $state(false);
 	let uploadOpen = $state(false);
 	let backupOpen = $state(false);
@@ -84,10 +85,11 @@
 	const previewScheduler = createPreviewScheduler(compileToPreview, {
 		onInvalidate: () => {
 			preview = null;
+			previewFailed = false;
 			isPreviewLoading = true;
 		},
 		onResult: (compiled) => (preview = compiled),
-		onError: (error) => console.error('SVG preview failed:', error),
+		onError: () => (previewFailed = true),
 		onSettled: () => (isPreviewLoading = false),
 	});
 
@@ -336,6 +338,7 @@
 				{typstCode}
 				{preview}
 				{isPreviewLoading}
+				{previewFailed}
 				documentLabel={data.documentType === 'cv' ? 'CV' : 'Resume'}
 			/>
 		</div>

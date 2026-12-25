@@ -9,15 +9,18 @@
 		typstCode,
 		preview,
 		isPreviewLoading,
+		previewFailed,
 		documentLabel,
 	}: {
 		showCode: boolean;
 		typstCode: string;
 		preview: CompiledPreview | null;
 		isPreviewLoading: boolean;
+		previewFailed: boolean;
 		documentLabel: string;
 	} = $props();
 
+	const failureMessage = 'Preview failed. Check your connection or edit the document to try again.';
 	let copied = $state(false);
 	let pageIndex = $state(0);
 	let zoom = $state<PreviewZoom>('page');
@@ -77,6 +80,8 @@
 				<div class="flex items-center justify-center h-full text-gray-400">
 					<span>Compiling preview...</span>
 				</div>
+			{:else if previewFailed}
+				<p role="alert" class="m-auto p-4 text-center">{failureMessage}</p>
 			{:else if preview}
 				<PaginatedPreview {preview} {documentLabel} bind:pageIndex bind:zoom onexpand={openFullscreen} />
 			{:else}
@@ -105,6 +110,8 @@
 			<div class="min-h-0 flex-1">
 				{#if preview}
 					<PaginatedPreview {preview} {documentLabel} bind:pageIndex bind:zoom expanded />
+				{:else if previewFailed}
+					<p role="alert" class="p-4 text-center text-white">{failureMessage}</p>
 				{:else}
 					<p class="text-center text-white">{isPreviewLoading ? 'Compiling preview...' : 'Preview will appear here'}</p>
 				{/if}
