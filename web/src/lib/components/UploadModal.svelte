@@ -2,6 +2,7 @@
 	import { tick } from 'svelte';
 	import { resumeStore } from '$lib/store';
 	import { buildResumeFromExtraction } from '$lib/resume-utils';
+	import { hasResumeContent } from '$lib/typst-generator';
 	import { setHighlightsFromData } from '$lib/ai-highlight';
 	import { preflightDocument, type PreflightResult } from '$lib/document-preflight';
 	import { MAX_CV_PDF_PAGES, MAX_PDF_PAGES } from '$lib/document-quality';
@@ -27,6 +28,7 @@
 	let importType = $state<DocumentType>('resume');
 	let cvImport = $state<CvImportState | null>(null);
 	let noun = $derived(importType === 'cv' ? 'CV' : 'resume');
+	let replacesContent = $derived(open && hasResumeContent($resumeStore));
 
 	const ACCEPT = '.pdf,.docx,.txt';
 	const METHOD_LABELS: Record<PreflightResult['metrics']['method'], string> = {
@@ -319,13 +321,22 @@
 						Send to AI shares the full extracted text to fill in your {noun}. The preview shows the first 900
 						characters. Your original file stays on your device.
 					</p>
+					{#if replacesContent}
+						<p
+							id="upload-replace-warning"
+							class="rounded-md border border-yellow-300 bg-yellow-50 px-3 py-2 text-sm text-yellow-900"
+						>
+							This replaces everything you have entered, including colors, fonts, and section order. To keep a copy,
+							close this and use More, then Backup / restore.
+						</p>
+					{/if}
 
 					<div class="flex justify-between gap-2">
 						<button class="secondary" type="button" onclick={reset}>Back</button>
 						<button
 							class="primary"
 							type="button"
-							aria-describedby="upload-ai-consent"
+							aria-describedby={replacesContent ? 'upload-ai-consent upload-replace-warning' : 'upload-ai-consent'}
 							onclick={sendToAI}
 							disabled={result.metrics.status === 'fail'}>Send to AI and fill in my {noun}</button
 						>
