@@ -202,16 +202,18 @@ function createCustomTemplateStore(documentType: DocumentType) {
 				return;
 			}
 
-			const invalid =
+			if (
 				typeof template?.name !== 'string' ||
 				typeof template?.source !== 'string' ||
-				(await validateTemplateCompatibility(template.source, documentType));
-			if (loadGeneration !== generation) return;
-			if (invalid) {
+				validateTemplateSource(template.source)
+			) {
 				removeStoredTemplate(storage, key);
 				return;
 			}
-			set(template);
+			const invalid = await validateTemplateCompatibility(template.source, documentType);
+			if (loadGeneration !== generation) return;
+			// Compiling also fails when the compiler or its fonts cannot be downloaded, so the saved template is kept.
+			if (!invalid) set(template);
 		},
 		save: (template: CustomTemplate) => {
 			generation++;
