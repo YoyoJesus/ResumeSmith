@@ -82,6 +82,23 @@ describe('CV import', () => {
 		expect(result.errors[0]).toBe('Too many requests.');
 	});
 
+	it('stops at once when the AI credit runs out, keeping finished parts', async () => {
+		const state = startCvImport(text);
+		const fetch = vi.fn(async (_url: RequestInfo | URL, init?: RequestInit) =>
+			partIndex(init) === 0
+				? json(200, { data: partData(0) })
+				: json(429, { error: { code: 'quota_exceeded', message: 'AI credit limit reached.' } }),
+		);
+		const wait = vi.fn(async () => {});
+		const result = await runCvImport(state, { filename: 'cv.pdf', metrics: {} }, { fetch, wait });
+		expect(state.chunks.length).toBeGreaterThan(2);
+		expect(fetch).toHaveBeenCalledTimes(2);
+		expect(wait).not.toHaveBeenCalled();
+		expect(failedParts(result)).toEqual(state.chunks.slice(1).map((_, index) => index + 2));
+		expect(result.errors[1]).toBe('AI credit limit reached.');
+		expect(mergedCv(result)!.achievements).toHaveLength(1);
+	});
+
 	it('keeps successful parts when one fails and retries only the failed part', async () => {
 		const state = startCvImport(text);
 		const failing = vi.fn(async (_url: RequestInfo | URL, init?: RequestInit) =>
