@@ -212,6 +212,15 @@ describe('POST /api/onet/tailor route regressions', () => {
 		expect(injectionPos).toBeLessThan(resumeEnd);
 	});
 
+	it('logs the upstream status and code, but no resume content, when OpenAI fails', async () => {
+		mocks.create.mockRejectedValueOnce(
+			Object.assign(new Error('echoed private resume'), { status: 401, code: 'invalid_api_key' }),
+		);
+		const response = await POST(event(jsonRequest({ code: '15-1252.00', resume: createResume() })));
+		expect(response.status).toBe(502);
+		expect(console.error).toHaveBeenCalledWith('OpenAI tailoring failed', { status: 401, code: 'invalid_api_key' });
+	});
+
 	it('returns no_targets when the resume has no targets to tailor without calling OpenAI', async () => {
 		const req = jsonRequest({
 			code: '15-1252.00',

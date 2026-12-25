@@ -95,6 +95,8 @@ export const POST: RequestHandler = async ({ request }) => {
 
 		return json({ edits: validateEdits(JSON.parse(raw), allowed) });
 	} catch (err) {
+		const detail = err as { status?: unknown; code?: unknown };
+		console.error('OpenAI tailoring failed', { status: detail?.status, code: detail?.code });
 		if (err instanceof SyntaxError) return fail(extractError('parse_failed'));
 		return fail(mapOpenAIError(err));
 	}
