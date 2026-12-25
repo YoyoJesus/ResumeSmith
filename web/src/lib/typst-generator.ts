@@ -380,6 +380,7 @@ ${cv ? CV_SPACING : ''}
           #{
             let sepSpace = 0.2em
             let items = (
+              contact_item(location),
               contact_item(email, link-type: "mailto:"),
               contact_item(website, link-type: "https://"),
               contact_item(
@@ -607,6 +608,7 @@ ${RESUME_CONTENT_MARKER}
   author-name: "${typstString(personalInfo.name)}",
   email: "${typstString(personalInfo.email)}",
   phone: "${typstString(personalInfo.phone)}",
+  location: "${typstString(personalInfo.location.trim())}",
   website: "${typstString(website)}",
   linkedin-user-id: "${typstString(personalInfo.linkedin)}",
   github-username: "${typstString(personalInfo.github)}",
