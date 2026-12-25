@@ -42,6 +42,17 @@ describe('generateTypstCode hidden keywords', () => {
 	});
 });
 
+describe('generateTypstCode contact details', () => {
+	it.each(['https://jane.dev/cv', 'HTTP://jane.dev/cv', ' jane.dev/cv '])(
+		'drops the scheme from website %s because templates add it',
+		(website) => {
+			const data = structuredClone(defaultResumeData);
+			data.personalInfo.website = website;
+			expect(generateTypstCode(data)).toContain('website: "jane.dev/cv"');
+		},
+	);
+});
+
 describe('generateTypstCode clearance section', () => {
 	it('omits the Clearance heading when there are no entries', () => {
 		const code = generateTypstCode(baseData([]));

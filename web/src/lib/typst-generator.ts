@@ -476,6 +476,8 @@ export function generateTypstCode(
 	const hiddenKeywordsContent = hiddenKeywordsBlock ? `\n\n${hiddenKeywordsBlock}` : '';
 
 	const defaults = defaultResumeData.colors;
+	// Templates add https:// themselves.
+	const website = personalInfo.website.trim().replace(/^https?:\/\//i, '');
 
 	const defaultCode = `#let head-color = rgb("${typstColor(colors.headColor, defaults.headColor)}")
 #let text-color = rgb("${typstColor(colors.textColor, defaults.textColor)}")
@@ -605,7 +607,7 @@ ${RESUME_CONTENT_MARKER}
   author-name: "${typstString(personalInfo.name)}",
   email: "${typstString(personalInfo.email)}",
   phone: "${typstString(personalInfo.phone)}",
-  website: "${typstString(personalInfo.website)}",
+  website: "${typstString(website)}",
   linkedin-user-id: "${typstString(personalInfo.linkedin)}",
   github-username: "${typstString(personalInfo.github)}",
 )
