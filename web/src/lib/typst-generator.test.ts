@@ -58,6 +58,22 @@ describe('generateTypstCode contact details', () => {
 		expect(serializeResumeText(data)).not.toContain('Sample City');
 	});
 
+	const withResume = (parameters: string) =>
+		`#let resume(${parameters}) = { body }\n#let work-heading(title, location: "") = {}\n${RESUME_CONTENT_MARKER}`;
+
+	it.each([
+		['declares it', '\n  margin: (top: 1in),\n  location: "",\n  body\n', true],
+		['does not declare it', '\n  margin: (top: 1in),\n  body\n', false],
+		['only mentions it in a comment', '\n  // location: "",\n  body\n', false],
+	])('passes the location to a custom template only when resume %s', (_case, parameters, expected) => {
+		const data = structuredClone(defaultResumeData);
+		for (const location of ['', 'Sample City']) {
+			data.personalInfo.location = location;
+			const code = generateTypstCode(data, withResume(parameters));
+			expect(code.includes(`  location: "${location}",\n  website:`)).toBe(expected);
+		}
+	});
+
 	it.each(['https://jane.dev/cv', 'HTTP://jane.dev/cv', ' jane.dev/cv '])(
 		'drops the scheme from website %s because templates add it',
 		(website) => {
