@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { tick } from 'svelte';
+	import { trapDialogTab } from '$lib/dialog-focus';
 	import { generateTypstTemplate, RESUME_CONTENT_MARKER } from '$lib/typst-generator';
 	import {
 		customTemplateStores,
@@ -141,28 +142,7 @@
 			close();
 			return;
 		}
-		if (event.key !== 'Tab' || !dialog) return;
-
-		const focusable = Array.from(
-			dialog.querySelectorAll<HTMLElement>(
-				'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, a[href], [tabindex]:not([tabindex="-1"])',
-			),
-		).filter((element) => !element.hasAttribute('hidden'));
-		if (focusable.length === 0) {
-			event.preventDefault();
-			dialog.focus();
-			return;
-		}
-
-		const first = focusable[0];
-		const last = focusable[focusable.length - 1];
-		if (event.shiftKey && (document.activeElement === first || document.activeElement === dialog)) {
-			event.preventDefault();
-			last.focus();
-		} else if (!event.shiftKey && document.activeElement === last) {
-			event.preventDefault();
-			first.focus();
-		}
+		trapDialogTab(event, dialog);
 	}
 </script>
 

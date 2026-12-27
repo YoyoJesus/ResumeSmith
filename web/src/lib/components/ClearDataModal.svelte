@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { tick } from 'svelte';
+	import { trapDialogTab } from '$lib/dialog-focus';
 
 	let { open = $bindable(), onConfirm }: { open: boolean; onConfirm: () => string | null } = $props();
 	let dialog = $state<HTMLDivElement>();
@@ -28,17 +29,7 @@
 			close();
 			return;
 		}
-		if (event.key !== 'Tab' || !dialog) return;
-		const focusable = Array.from(dialog.querySelectorAll<HTMLElement>('button:not([disabled])'));
-		const first = focusable[0];
-		const last = focusable.at(-1);
-		if (event.shiftKey && (document.activeElement === first || document.activeElement === dialog)) {
-			event.preventDefault();
-			last?.focus();
-		} else if (!event.shiftKey && document.activeElement === last) {
-			event.preventDefault();
-			first?.focus();
-		}
+		trapDialogTab(event, dialog);
 	}
 </script>
 

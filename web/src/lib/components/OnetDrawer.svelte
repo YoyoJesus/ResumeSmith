@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onDestroy, tick } from 'svelte';
+	import { trapDialogTab } from '$lib/dialog-focus';
 	import { fly, fade } from 'svelte/transition';
 	import { onetStore } from '$lib/onet-store';
 	import { onetSectionLabels } from '$lib/onet-types';
@@ -337,26 +338,7 @@
 			close();
 			return;
 		}
-		if (e.key !== 'Tab' || !drawer) return;
-		const focusable = Array.from(
-			drawer.querySelectorAll<HTMLElement>(
-				'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, a[href], [tabindex]:not([tabindex="-1"])',
-			),
-		).filter((element) => element.getClientRects().length > 0);
-		if (focusable.length === 0) {
-			e.preventDefault();
-			drawer.focus();
-			return;
-		}
-		const first = focusable[0];
-		const last = focusable.at(-1)!;
-		if (e.shiftKey && (document.activeElement === first || document.activeElement === drawer)) {
-			e.preventDefault();
-			last.focus();
-		} else if (!e.shiftKey && document.activeElement === last) {
-			e.preventDefault();
-			first.focus();
-		}
+		trapDialogTab(e, drawer);
 	}
 
 	// Bullet-shaped sections (tasks, work activities) go into experience or
