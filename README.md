@@ -10,6 +10,7 @@ A privacy-conscious resume and CV builder with live Typst rendering, PDF export,
 - Standard resume sections plus clearance, achievements, publications, presentations, and custom sections. Reorder entries and bullets with keyboard-accessible buttons, and sections in the Layout tab.
 - One-page resume or multi-page academic CV. CV mode adds running headers, page numbers, and an optional BibTeX file rendered in APA, Chicago, IEEE, or MLA.
 - Export PDF, Typst source, or plain text. Back up and restore your data as JSON.
+- Enter a username or paste a LinkedIn or GitHub profile URL in the contact fields.
 - Pick heading and body fonts and sizes.
 - Import TXT, DOCX, or PDF files. PDF text is extracted locally, with OCR only on pages that need it.
 - Search O\*NET occupations and review AI tailoring suggestions one by one before applying them. Optionally add hidden keywords the resume already supports (some applicant tracking systems flag hidden text).

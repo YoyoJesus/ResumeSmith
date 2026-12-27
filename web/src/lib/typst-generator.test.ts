@@ -83,6 +83,26 @@ describe('generateTypstCode contact details', () => {
 			expect(generateTypstCode(data)).toContain('website: "jane.dev/cv"');
 		},
 	);
+
+	it.each([
+		['https://www.linkedin.com/in/sample-name/', 'https://www.github.com/sample-name/'],
+		['linkedin.com/in/sample-name', 'github.com/sample-name'],
+		[' www.linkedin.com/in/sample-name/ ', ' www.github.com/sample-name/ '],
+		['http://linkedin.com/in/sample-name?trk=example', 'http://github.com/sample-name/#profile'],
+		['sample-name', 'sample-name'],
+	])('generates username fields from %s and %s', (linkedin, github) => {
+		const data = structuredClone(defaultResumeData);
+		Object.assign(data.personalInfo, { linkedin, github });
+		const customTemplate = `#let custom = true\n${RESUME_CONTENT_MARKER}\n`;
+		for (const template of [undefined, customTemplate]) {
+			const code = generateTypstCode(data, template);
+			expect(code).toContain('linkedin-user-id: "sample-name",');
+			expect(code).toContain('github-username: "sample-name",');
+			if (template) expect(code).toContain('#let custom = true');
+		}
+		expect(data.personalInfo.linkedin).toBe(linkedin);
+		expect(data.personalInfo.github).toBe(github);
+	});
 });
 
 describe('generateTypstCode clearance section', () => {
