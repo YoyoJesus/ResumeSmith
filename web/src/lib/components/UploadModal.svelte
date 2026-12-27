@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { tick } from 'svelte';
+	import { pageview } from '@vercel/analytics';
 	import { trapDialogTab } from '$lib/dialog-focus';
 	import { resumeStore } from '$lib/store';
 	import { buildResumeFromExtraction } from '$lib/resume-utils';
@@ -133,6 +134,7 @@
 
 	async function sendToAI() {
 		if (!result || status !== 'review' || result.metrics.status === 'fail') return;
+		pageview({ route: '/event/import-started', path: '/event/import-started' });
 		if (importType === 'cv') return importCv();
 		status = 'processing';
 		errorMessage = '';
