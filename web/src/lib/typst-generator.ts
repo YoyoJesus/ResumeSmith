@@ -148,8 +148,11 @@ function generateSkills(skills: SkillCategory[]): string {
 	if (skills.length === 0) return '';
 
 	const skillLines = skills
-		.filter((s) => s.category.trim() && s.skills.trim())
-		.map((s) => `- *${typstMarkup(s.category)}:* ${typstMarkup(s.skills)}`)
+		.filter((s) => s.skills.trim())
+		.map((s) => {
+			const skillsText = typstMarkup(s.skills);
+			return s.category.trim() ? `- *${typstMarkup(s.category)}:* ${skillsText}` : `- ${skillsText}`;
+		})
 		.join('\n');
 
 	if (!skillLines) return '';
