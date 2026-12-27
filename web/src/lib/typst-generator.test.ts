@@ -345,6 +345,35 @@ describe('custom Typst templates', () => {
 	});
 });
 
+describe('generateTypstCode skills section', () => {
+	it('includes skills with no category and omits entries with no skills', () => {
+		const content = contentOf(
+			withOverrides({
+				skills: [
+					{ id: 's1', category: '', skills: 'Python, SQL' },
+					{ id: 's2', category: 'Tools', skills: 'Git' },
+					{ id: 's3', category: 'Languages', skills: '   ' },
+					{ id: 's4', category: '   ', skills: 'Go' },
+				],
+			}),
+		);
+
+		expect(content).toContain('= Skills\n#skills[\n- Python, SQL\n- *Tools:* Git\n- Go\n]');
+		expect(content).not.toContain('- **:');
+		expect(content).not.toContain('Languages');
+	});
+
+	it('keeps entries with both fields formatted as before', () => {
+		const content = contentOf(
+			withOverrides({
+				skills: [{ id: 's1', category: 'Tools', skills: 'TypeScript' }],
+			}),
+		);
+
+		expect(content).toContain('= Skills\n#skills[\n- *Tools:* TypeScript\n]');
+	});
+});
+
 function withOverrides(overrides: Partial<ResumeData>): ResumeData {
 	return { ...structuredClone(defaultResumeData), ...overrides };
 }
