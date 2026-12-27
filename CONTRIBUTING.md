@@ -4,8 +4,9 @@ Thanks for helping. By participating you agree to the [Code of Conduct](CODE_OF_
 
 ## Before you start
 
-- Search existing issues and PRs first.
-- Open an issue before a large feature, new dependency, or architectural change.
+- Search existing issues and open PRs first. If a PR already covers your change, react, test it, or comment there rather than opening another.
+- For a large feature, new dependency, or architectural change, open an issue and wait for the `accepted` label before building. Small fixes need no issue.
+- Keep each PR to one problem. Unrelated refactors and second fixes go in their own PRs.
 - Never commit a real resume, personal data, API key, or `.env` file. Use synthetic fixtures.
 
 ## Setup
@@ -72,7 +73,13 @@ docs!: replace the template contract
 
 Allowed types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`. CI checks this; run it locally with `node .github/scripts/check-commit-messages.mjs main HEAD`.
 
-In the PR, describe the outcome, list what you ran, add screenshots for UI changes, and note privacy, cost, or deployment impact.
+In the PR, describe the outcome, link the related issue if there is one, and note privacy, cost, or deployment impact.
+
+Show that it works: how you found the problem, what you checked, and what you saw. "Tests pass" alone is not enough. UI changes need before and after screenshots, uploaded to the PR and not committed.
+
+## After you open a PR
+
+Following these rules does not guarantee a merge. If your PR is closed, address the reason and comment, or open a focused replacement that links the old one.
 
 ## AI attribution
 
