@@ -40,7 +40,7 @@
 		Add a section such as Grants, Teaching, Talks, or Service, then add entries. Reorder sections in the Layout tab.
 	</p>
 	{#each data.customSections as section, si (section.id)}
-		<div class="editor-section">
+		<div class="editor-section" data-entry-scope>
 			<div class="flex flex-wrap items-end gap-x-3 gap-y-2">
 				<div class="min-w-0 flex-1 basis-48">
 					<label for="custom-{section.id}-heading">Section heading</label>
@@ -98,7 +98,7 @@
 			{/each}
 			{#if section.entries.length === 0}<p class="editor-empty">No entries in this section yet.</p>{/if}
 			<div>
-				<button class="editor-action" onclick={() => addEntry(si)}>+ Add entry</button>
+				<button class="editor-action" data-add-entry onclick={() => addEntry(si)}>+ Add entry</button>
 			</div>
 		</div>
 	{/each}

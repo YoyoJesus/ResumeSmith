@@ -1,6 +1,8 @@
 <script lang="ts">
 	import type { Attachment } from 'svelte/attachments';
+	import { tick } from 'svelte';
 	import { aiFilled, clearHighlight } from '$lib/ai-highlight';
+	import { bulletFocusAfterRemove } from '$lib/focus-after-remove';
 	import { toSingleLine } from '$lib/resume-utils';
 	import { moveAt, moveWithHighlights, type MoveDirection } from '$lib/reorder';
 	import MoveControls from './MoveControls.svelte';
@@ -14,6 +16,8 @@
 	const fieldId = $props.id();
 	let nextKey = 0;
 	let bulletKeys = $state(bullets.map(() => nextKey++));
+	let listEl: HTMLDivElement;
+	let addButton: HTMLButtonElement;
 	$effect(() => {
 		if (bulletKeys.length !== bullets.length) bulletKeys = bullets.map((_, index) => bulletKeys[index] ?? nextKey++);
 	});
@@ -22,9 +26,23 @@
 		bulletKeys = [...bulletKeys, nextKey++];
 		bullets = [...bullets, ''];
 	}
-	function removeBullet(index: number) {
+	async function removeBullet(index: number) {
+		const target = bulletFocusAfterRemove(index, bullets.length);
+		const hadFocus = listEl?.contains(document.activeElement) ?? false;
 		bulletKeys = bulletKeys.filter((_, i) => i !== index);
 		bullets = bullets.filter((_, i) => i !== index);
+		if (!hadFocus) return;
+		await tick();
+		if (target.kind === 'add') {
+			addButton?.focus();
+			return;
+		}
+		const row = listEl?.querySelectorAll<HTMLElement>('[data-bullet-row]')[target.index];
+		const focusTarget =
+			target.kind === 'textarea'
+				? row?.querySelector<HTMLElement>('textarea')
+				: row?.querySelector<HTMLElement>('[data-bullet-remove]');
+		(focusTarget ?? addButton)?.focus();
 	}
 	function moveBullet(index: number, direction: MoveDirection) {
 		if (index + direction < 0 || index + direction >= bullets.length) return;
@@ -54,13 +72,13 @@
 	}
 </script>
 
-<div>
+<div bind:this={listEl}>
 	<div class="mb-2 flex items-center justify-between gap-2">
 		<span class="text-sm font-medium text-gray-700">{label}</span>
-		<button type="button" class="add text-xs" onclick={addBullet}>+ Add bullet</button>
+		<button bind:this={addButton} type="button" class="add text-xs" onclick={addBullet}>+ Add bullet</button>
 	</div>
 	{#each bullets as _, bi (bulletKeys[bi] ?? `pending-${bi}`)}
-		<div class="mb-2 flex flex-wrap items-start gap-x-2 gap-y-1">
+		<div class="mb-2 flex flex-wrap items-start gap-x-2 gap-y-1" data-bullet-row>
 			<span class="number" aria-hidden="true">{bi + 1}</span>
 			<textarea
 				id={`${fieldId}-${bi}`}
@@ -84,6 +102,7 @@
 				{#if bullets.length > 1}<button
 						type="button"
 						class="remove"
+						data-bullet-remove
 						onclick={() => removeBullet(bi)}
 						aria-label="Remove bullet"
 						title="Remove bullet"
