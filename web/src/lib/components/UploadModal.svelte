@@ -46,6 +46,12 @@
 		return () => opener?.focus();
 	});
 
+	// Changing steps can remove the focused control, which would leave the keyboard outside the dialog.
+	$effect(() => {
+		void status;
+		if (open && dialog && !dialog.contains(document.activeElement)) dialog.focus();
+	});
+
 	function reset() {
 		status = 'idle';
 		errorMessage = '';
