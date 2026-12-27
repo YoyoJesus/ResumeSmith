@@ -3,6 +3,7 @@ description: Suggest an improvement to ResumeSmith
 title: "[Feature]: "
 labels:
   - enhancement
+  - needs-triage
 body:
   - type: textarea
     id: problem
