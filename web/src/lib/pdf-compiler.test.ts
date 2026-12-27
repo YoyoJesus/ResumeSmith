@@ -14,7 +14,7 @@ const mocks = vi.hoisted(() => {
 		vector: vi.fn().mockResolvedValue(new Uint8Array([2])),
 		runWithSession: vi.fn(async (_options, work) => work(session)),
 		setCompilerInitOptions: vi.fn(),
-		loadFonts: vi.fn((files: string[]) => ({ files })),
+		loadFonts: vi.fn((files: string[], _options: unknown) => ({ files })),
 		instances: 0,
 		session,
 	};
@@ -35,6 +35,7 @@ vi.mock('@myriaddreamin/typst.ts/dist/esm/contrib/snippet.mjs', () => ({
 	},
 }));
 
+import { fontAssets } from './fonts';
 import { compileToPdf, compileToPreview, setDocumentFonts } from './pdf-compiler';
 
 beforeEach(() => {
@@ -91,8 +92,9 @@ it('builds one compiler for a web font selection and reuses it', async () => {
 
 	expect(mocks.instances).toBe(before + 1);
 	expect(mocks.loadFonts).toHaveBeenCalledTimes(1);
-	const [files] = mocks.loadFonts.mock.calls[0];
+	const [files, options] = mocks.loadFonts.mock.calls[0];
+	expect(options).toBe(fontAssets);
 	expect(files).toHaveLength(4);
-	expect(files.every((file: string) => file.includes('/lato@'))).toBe(true);
+	expect(files.every((file: string) => file.includes('/lato-'))).toBe(true);
 	expect(mocks.setCompilerInitOptions).toHaveBeenCalledWith(expect.objectContaining({ beforeBuild: [{ files }] }));
 });

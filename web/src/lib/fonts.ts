@@ -1,3 +1,4 @@
+import type { LoadRemoteAssetsOptions } from '@myriaddreamin/typst.ts/dist/esm/options.init.mjs';
 import { defaultFontSettings, type FontSettings } from './types';
 
 export interface FontOption {
@@ -6,13 +7,12 @@ export interface FontOption {
 	files: string[];
 }
 
-// Pinned so a Fontsource release cannot change how an exported resume looks.
-const FONTSOURCE = 'https://cdn.jsdelivr.net/fontsource/fonts';
-const FONTSOURCE_VERSION = '5.3.0';
+// typst.ts downloads its default fonts from a CDN unless told where to find them.
+export const fontAssets: LoadRemoteAssetsOptions = { assets: ['text'], assetUrlPrefix: '/fonts/' };
 
-function fontsource(slug: string): string[] {
+function webFont(slug: string): string[] {
 	return ['400-normal', '400-italic', '700-normal', '700-italic'].map(
-		(variant) => `${FONTSOURCE}/${slug}@${FONTSOURCE_VERSION}/latin-${variant}.ttf`,
+		(variant) => `/fonts/${slug}-latin-${variant}.ttf`,
 	);
 }
 
@@ -21,10 +21,10 @@ export const DEFAULT_FONT_FAMILY = 'Libertinus Serif';
 export const FONT_OPTIONS: FontOption[] = [
 	{ family: DEFAULT_FONT_FAMILY, files: [] },
 	{ family: 'New Computer Modern', files: [] },
-	{ family: 'Carlito', files: fontsource('carlito') },
-	{ family: 'Lato', files: fontsource('lato') },
-	{ family: 'Open Sans', files: fontsource('open-sans') },
-	{ family: 'Roboto', files: fontsource('roboto') },
+	{ family: 'Carlito', files: webFont('carlito') },
+	{ family: 'Lato', files: webFont('lato') },
+	{ family: 'Open Sans', files: webFont('open-sans') },
+	{ family: 'Roboto', files: webFont('roboto') },
 ];
 
 /** Returns the family only when it is on the curated list, so arbitrary text never reaches Typst. */

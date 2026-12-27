@@ -34,10 +34,10 @@ CV imports are sent in parts of about 10,000 characters (server limit: 12,000 pe
 **Third parties.**
 
 - OpenAI receives extracted text for AI features, with `store: false`.
-- jsDelivr serves Typst fonts, selected web fonts from Fontsource, and the OCR engine and its English language data when a PDF page needs OCR.
+- jsDelivr serves the OCR engine and its English language data when a PDF page needs OCR.
 - Vercel Web Analytics counts anonymous page views, PDF exports, started and completed document imports, and applied tailoring reviews without cookies. No resume content is sent to it.
 
-Institution and location suggestions come from bundled lists (Hipo university-domains-list, MIT; GeoNames, CC BY 4.0) and are filtered locally.
+Institution and location suggestions come from bundled lists (Hipo university-domains-list, MIT; GeoNames, CC BY 4.0) and are filtered locally. Fonts are hosted in `web/static/fonts/` under the licenses in [LICENSE.txt](web/static/fonts/LICENSE.txt).
 
 ## Local development
 
