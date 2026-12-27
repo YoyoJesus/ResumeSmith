@@ -1,7 +1,7 @@
 import { loadFonts } from '@myriaddreamin/typst.ts';
 import { TypstSnippet } from '@myriaddreamin/typst.ts/dist/esm/contrib/snippet.mjs';
 import { downloadBlob } from './browser-download';
-import { fontFilesFor } from './fonts';
+import { fontAssets, fontFilesFor } from './fonts';
 
 export interface PreviewPage {
 	pageOffset: number;
@@ -46,7 +46,7 @@ function compilerFor(files: string[]): Promise<TypstSnippet> {
 		const snippet = new TypstSnippet();
 		snippet.setCompilerInitOptions({
 			getModule: () => fetch('/typst_ts_web_compiler_bg.wasm').then((r) => r.arrayBuffer()),
-			beforeBuild: files.length > 0 ? [loadFonts(files)] : [],
+			beforeBuild: [loadFonts(files, fontAssets)],
 		});
 		snippet.setRendererInitOptions({
 			getModule: () => fetch('/typst_ts_renderer_bg.wasm').then((r) => r.arrayBuffer()),
