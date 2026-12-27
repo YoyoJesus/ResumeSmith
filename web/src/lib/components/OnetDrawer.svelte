@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onDestroy, tick } from 'svelte';
+	import { pageview } from '@vercel/analytics';
 	import { trapDialogTab } from '$lib/dialog-focus';
 	import { fly, fade } from 'svelte/transition';
 	import { onetStore } from '$lib/onet-store';
@@ -286,7 +287,10 @@
 		// Removals can shift indexed highlights, so start a fresh highlight set.
 		aiFilled.clear();
 		for (const path of result.paths) aiFilled.add(path);
-		if (result.applied > 0) onInserted();
+		if (result.applied > 0) {
+			onInserted();
+			pageview({ route: '/event/tailoring-applied', path: '/event/tailoring-applied' });
+		}
 		review = null;
 		selectedIds = [];
 		tailorNote = `${result.applied} ${result.applied === 1 ? 'suggestion applied' : 'suggestions applied'}.`;

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { pageview } from '@vercel/analytics';
 	import { resumeStore } from '$lib/store';
 	import { onetStore } from '$lib/onet-store';
 	import { footerStore } from '$lib/footer-store';
@@ -198,6 +199,8 @@
 		try {
 			const pdfData = await compileToPdf(typstCode);
 			downloadPdf(pdfData, `${data.personalInfo.name || 'resume'}.pdf`);
+			// Counted as page views because Vercel custom events need a paid plan.
+			pageview({ route: '/event/pdf-exported', path: '/event/pdf-exported' });
 		} catch (err) {
 			console.error('PDF compilation failed:', err);
 			compileError = err instanceof Error ? err.message : 'Compilation failed';
@@ -360,6 +363,7 @@
 		onApplied={() => {
 			showReviewBanner = true;
 			showStarPrompt();
+			pageview({ route: '/event/import-completed', path: '/event/import-completed' });
 		}}
 	/>
 	<TemplateModal bind:open={templateOpen} {data} currentTemplate={customTemplate} />
