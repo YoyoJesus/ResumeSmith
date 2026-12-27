@@ -2,6 +2,7 @@
 // and Typst must recognize the family name. Reads the hosted fonts from disk.
 import { it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { get_font_info } from '@myriaddreamin/typst-ts-web-compiler';
 import { loadFonts } from '@myriaddreamin/typst.ts';
 import { TypstSnippet } from '@myriaddreamin/typst.ts/dist/esm/contrib/snippet.mjs';
 import { _resolveAssets } from '@myriaddreamin/typst.ts/dist/esm/options.init.mjs';
@@ -40,4 +41,16 @@ it('keeps the default fonts when web fonts are added', TIMEOUT, async () => {
 	const defaultOnly = compiler([]);
 	const doc = sample('Libertinus Serif');
 	expect(await withWebFonts.svg({ mainContent: doc })).toEqual(await defaultOnly.svg({ mainContent: doc }));
+});
+
+// The app picks fonts from this metadata before downloading them. After changing the hosted fonts or
+// upgrading typst.ts, run `npx vitest run src/lib/fonts.wasm.test.ts -u`.
+it('keeps font-info.json in sync with the hosted fonts', TIMEOUT, async () => {
+	await compiler([]).getCompiler();
+	const files = [..._resolveAssets(fontAssets), ...FONT_OPTIONS.flatMap((option) => option.files)];
+	const entries = files.map(
+		(file) =>
+			`${JSON.stringify(file)}: ${JSON.stringify(get_font_info(new Uint8Array(readFileSync(`static${file}`))))}`,
+	);
+	await expect(`{\n${entries.join(',\n')}\n}\n`).toMatchFileSnapshot('font-info.json');
 });

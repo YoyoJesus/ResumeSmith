@@ -1,3 +1,11 @@
+<script module lang="ts">
+	import { browser } from '$app/environment';
+	import { initCompiler } from '$lib/pdf-compiler';
+
+	// Starts the large downloads as soon as this code runs instead of after hydration.
+	if (browser) initCompiler().catch(console.error);
+</script>
+
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { pageview } from '@vercel/analytics';
@@ -8,7 +16,6 @@
 	import { downloadBlob } from '$lib/browser-download';
 	import { copyResumeText, serializeResumeText } from '$lib/resume-text';
 	import {
-		initCompiler,
 		compileToPdf,
 		compileToPreview,
 		downloadPdf,
@@ -59,6 +66,8 @@
 	import ColorsForm from '$lib/components/forms/ColorsForm.svelte';
 
 	let data: ResumeData = $state(structuredClone(defaultResumeData));
+	// The prerendered page ignores input until saved data is loaded and the controls work.
+	let hydrated = $state(false);
 	let activeTab = $state('personal');
 	let showCode = $state(false);
 	let isCompiling = $state(false);
@@ -122,7 +131,7 @@
 				customTemplates[documentType] = value;
 			}),
 		);
-		initCompiler().catch(console.error);
+		hydrated = true;
 		return () => {
 			previewScheduler.dispose();
 			unsub();
@@ -260,7 +269,7 @@
 	footer heights no longer have to be guessed at. Below lg the panels stack, so
 	the page scrolls normally there.
 -->
-<div class="min-h-screen lg:h-screen lg:overflow-hidden bg-gray-100 flex flex-col">
+<div class="min-h-screen lg:h-screen lg:overflow-hidden bg-gray-100 flex flex-col" inert={!hydrated}>
 	<AppHeader
 		documentType={data.documentType}
 		onDocumentTypeChange={(documentType) => {
