@@ -145,11 +145,13 @@ export function createResumeStore() {
 				}
 			}
 		},
-		saveToStorage: (data: ResumeData) => {
+		saveToStorage: (data: ResumeData): boolean => {
+			if (typeof window === 'undefined') return false;
 			try {
-				if (typeof window !== 'undefined') window.localStorage.setItem(RESUME_STORAGE_KEY, JSON.stringify(data));
-			} catch (e) {
-				console.error('Failed to save resume data:', e);
+				window.localStorage.setItem(RESUME_STORAGE_KEY, JSON.stringify(data));
+				return true;
+			} catch {
+				return false;
 			}
 		},
 	};

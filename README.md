@@ -31,6 +31,8 @@ CV imports are sent in parts of about 10,000 characters (server limit: 12,000 pe
 
 **Browser storage.** Resume data, the selected occupation, hidden keywords, an optional BibTeX file (up to 256 KB, never sent to the server), and small UI preferences live in `localStorage`. Custom templates live in `sessionStorage` and end with the session. **More → Your data → Delete saved data** clears all of it. Nothing is stored server-side: there is no database.
 
+If the editor warns that it cannot save changes to browser storage, your edits are still on the page. Use **More → Backup / restore → Download current data** before reloading or closing the tab.
+
 **Third parties.**
 
 - OpenAI receives extracted text for AI features, with `store: false`.

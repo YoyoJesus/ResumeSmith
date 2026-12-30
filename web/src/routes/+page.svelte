@@ -90,6 +90,7 @@
 	let starToastOpen = $state(false);
 	let starPromptSeen = true;
 	let skipNextPersistence = false;
+	let saveFailed = $state(false);
 	let estimatedOverOnePage = $derived(data.documentType === 'resume' && estimateOverOnePage(data));
 	let compiledPageCount = $derived(preview?.pages.length ?? null);
 
@@ -122,7 +123,7 @@
 		customTemplateStores.resume.loadFromStorage();
 		customTemplateStores.cv.loadFromStorage();
 		bibliographyStore.loadFromStorage();
-		starPromptSeen = hasSeenStarPrompt(window.localStorage);
+		starPromptSeen = hasSeenStarPrompt(starPromptStorage());
 		const unsub = resumeStore.subscribe((val) => {
 			data = val;
 		});
@@ -144,16 +145,26 @@
 		const snapshot = $state.snapshot(data);
 		if (skipNextPersistence) {
 			skipNextPersistence = false;
+			saveFailed = false;
 			return;
 		}
 		resumeStore.set(data);
-		resumeStore.saveToStorage(snapshot);
+		saveFailed = !resumeStore.saveToStorage(snapshot);
 	});
+
+	// Accessing the storage property itself can throw before the editor is interactive.
+	function starPromptStorage() {
+		try {
+			return window.localStorage;
+		} catch {
+			return undefined;
+		}
+	}
 
 	function showStarPrompt() {
 		if (starPromptSeen) return;
 		starPromptSeen = true;
-		markStarPromptSeen(window.localStorage);
+		markStarPromptSeen(starPromptStorage());
 		starToastOpen = true;
 	}
 
@@ -294,6 +305,15 @@
 		onTailor={() => (tailorOpen = true)}
 		hasCustomTemplate={customTemplate !== null}
 	/>
+
+	{#if saveFailed}
+		<div role="alert" class="sticky top-0 z-20 border-b border-amber-300 bg-amber-50 text-sm text-amber-950">
+			<p class="mx-auto max-w-7xl px-4 py-2 sm:px-6 lg:px-8">
+				<strong>Changes aren’t being saved to browser storage.</strong>
+				Use More → Backup / restore to download your data before leaving this page.
+			</p>
+		</div>
+	{/if}
 
 	{#if data.documentType === 'resume'}
 		<OnetDrawer
