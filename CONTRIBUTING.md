@@ -25,6 +25,7 @@ Use npm and the committed `package-lock.json`.
 
 - The app lives in `web/`; run npm commands there.
 - Shared browser code goes in `web/src/lib/`, routes in `web/src/routes/`.
+- Shared Toolsmith components and global styles come from SmithUI, vendored in `web/vendor/`. Check it before adding a component, and change it in its own repo.
 - Server-only code goes in `web/src/lib/server/` or `+server.ts`. Never import it into browser code.
 - The root `README.md` is canonical. `docs/superpowers/` is a historical record, not guidance.
 
