@@ -204,3 +204,13 @@ export function undoTailorReview(
 	if (!sameRevision(current, undo.after)) return { data: current, stale: true, undone: false };
 	return { data: snapshot(undo.before), stale: false, undone: true };
 }
+
+/** What picking an occupation outside the drawer does: unapplied suggestions are never dropped without asking. */
+export function pickOutcome(
+	current: string | undefined,
+	picked: string,
+	reviewing: boolean,
+): 'keep' | 'ask' | 'switch' {
+	if (current === picked) return 'keep';
+	return reviewing ? 'ask' : 'switch';
+}

@@ -1,5 +1,8 @@
 import type { OnetOccupationRef } from './onet-types';
 
+/** The search route rejects longer keywords. */
+export const MAX_ONET_KEYWORD = 100;
+
 export type OnetSearchState = {
 	results: OnetOccupationRef[];
 	searching: boolean;
@@ -50,4 +53,22 @@ export function createOnetSearch(
 	}
 
 	return { run, invalidate };
+}
+
+/** Looks up a linked job's role, once per role. A failure is reported as no occupations. */
+export function createRoleLookup(
+	request: (keyword: string, signal: AbortSignal) => Promise<OnetOccupationRef[]>,
+	update: (occupations: OnetOccupationRef[]) => void,
+) {
+	const search = createOnetSearch(request, (state) => update(state.results), '');
+	let lastRole = '';
+
+	async function lookUp(jobRole: string) {
+		const role = jobRole.trim();
+		if (role === lastRole) return;
+		lastRole = role;
+		await search.run(role.length <= MAX_ONET_KEYWORD ? role : '');
+	}
+
+	return { lookUp, close: search.invalidate };
 }

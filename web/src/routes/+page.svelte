@@ -88,6 +88,7 @@
 	let clearDataOpen = $state(false);
 	let templateOpen = $state(false);
 	let tailorOpen = $state(false);
+	let onetDrawer = $state<OnetDrawer>();
 	let showReviewBanner = $state(false);
 	let starToastOpen = $state(false);
 	let starPromptSeen = true;
@@ -322,11 +323,14 @@
 	{/if}
 
 	{#if jobId}
-		{#key jobId}<JobSmithBar {jobId} {data} onRestore={applyBackup} />{/key}
+		{#key jobId}
+			<JobSmithBar {jobId} {data} onRestore={applyBackup} onTailor={(occupation) => onetDrawer?.openFor(occupation)} />
+		{/key}
 	{/if}
 
 	{#if data.documentType === 'resume'}
 		<OnetDrawer
+			bind:this={onetDrawer}
 			bind:open={tailorOpen}
 			bind:data
 			pageCount={compiledPageCount}

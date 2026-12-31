@@ -38,6 +38,7 @@ If the editor warns that it cannot save changes to browser storage, your edits a
 
 - OpenAI receives extracted text for AI features, with `store: false`.
 - jsDelivr serves the OCR engine and its English language data when a PDF page needs OCR.
+- O\*NET receives occupation searches and the code of the occupation you pick, through ResumeSmith's server. When a [linked job](#jobsmith-link) opens in resume mode, its role is searched automatically, even if you never use the AI. The company and resume are not sent.
 - JobSmith's hidden page is loaded from `jobs.toolsmith.online` only when the link has a job ID. No resume content is sent to its server.
 - Vercel Web Analytics counts anonymous page views, PDF exports, started and completed document imports, and applied tailoring reviews without cookies. No resume content is sent to it.
 
@@ -47,7 +48,9 @@ Institution and location suggestions come from bundled lists (Hipo university-do
 
 Open `https://resume.toolsmith.online/#job=JOB_ID` to link the editor to a [JobSmith](https://jobs.toolsmith.online) job. **Load from job** asks before it replaces the resume in the editor and offers a backup first. **Save to job** replaces the resume attached to that job.
 
-This uses a hidden JobSmith page, loaded only when the link has a job ID. The two pages exchange the job's company, role, and resume inside your browser. The job ID stays in the URL fragment, which is not sent to a server and is removed from analytics. The copy saved in JobSmith stays there when you delete saved data in ResumeSmith.
+In resume mode, the bar also looks up the job's role in O\*NET and lists up to five occupations. Pick one to open **Tailor to job** with it selected, or choose **Not now** to hide the offer for that job until the page is reloaded. Nothing goes to OpenAI until you press **Suggest resume changes**. The offer does not appear if O\*NET finds nothing or is unavailable, or if the role is longer than 100 characters.
+
+This uses a hidden JobSmith page, loaded only when the link has a job ID. The two pages exchange the job's company, role, and resume inside your browser. ResumeSmith then sends only the role to its server and O\*NET for the lookup above. The job ID stays in the URL fragment, which is not sent to a server and is removed from analytics. The copy saved in JobSmith stays there when you delete saved data in ResumeSmith.
 
 Safari gives the hidden page separate storage, so it cannot find the job there. Use **More → Backup / restore** and attach the file in JobSmith instead. The link also works only on `https://resume.toolsmith.online`, not on localhost or preview deployments.
 

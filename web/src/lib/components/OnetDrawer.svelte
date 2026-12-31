@@ -12,6 +12,7 @@
 		sameRevision,
 		stageTailorReview,
 		applyTailorReview,
+		pickOutcome,
 		undoTailorReview,
 		type TailorSuggestion,
 		type TailorUndo,
@@ -45,6 +46,9 @@
 	let selectedIds = $state<string[]>([]);
 	let undo = $state<TailorUndo | null>(null);
 	let undoHighlights: string[] = [];
+	// Picked in the JobSmith bar while the current occupation still has unapplied suggestions.
+	let pendingSwitch = $state<OnetOccupationRef | null>(null);
+	let switchNotice = $state<HTMLElement>();
 	let reviewHeading = $state<HTMLElement>();
 	let tailorButton = $state<HTMLButtonElement>();
 	const reviewStale = $derived(review !== null && !sameRevision(review.submitted, data));
@@ -89,7 +93,7 @@
 	$effect(() => {
 		if (!open) return;
 		const showingOccupation = occupation !== null;
-		void tick().then(() => (showingOccupation ? drawer : (searchInput ?? drawer))?.focus());
+		void tick().then(() => (switchNotice ?? (showingOccupation ? drawer : (searchInput ?? drawer)))?.focus());
 	});
 
 	async function readError(res: Response): Promise<string> {
@@ -148,6 +152,7 @@
 	}
 
 	function changeOccupation() {
+		pendingSwitch = null;
 		review = null;
 		selectedIds = [];
 		occupation = null;
@@ -157,6 +162,31 @@
 		abandonPendingTailor();
 		onetStore.clear();
 		onetStore.saveToStorage();
+	}
+
+	function switchOccupation(ref: OnetOccupationRef) {
+		changeOccupation();
+		void load(ref);
+	}
+
+	/** Opens the drawer for an occupation picked elsewhere on the page. */
+	export function openFor(ref: OnetOccupationRef) {
+		open = true;
+		const outcome = pickOutcome(occupation?.code, ref.code, review !== null);
+		if (outcome === 'ask') {
+			pendingSwitch = ref;
+		} else if (outcome === 'switch') {
+			switchOccupation(ref);
+		} else {
+			// Restoring a backup can change the stored occupation while this one is still loaded.
+			onetStore.select(ref);
+			onetStore.saveToStorage();
+		}
+	}
+
+	function keepOccupation() {
+		pendingSwitch = null;
+		(reviewHeading ?? drawer)?.focus();
 	}
 
 	// Reload the occupation the user picked in a previous session. The edge cache
@@ -331,6 +361,7 @@
 		search.invalidate();
 		open = false;
 		menuFor = null;
+		pendingSwitch = null;
 		// Clear the error so reopening retries. The auto-load effect below bails
 		// while `error` is set, so a stale one would wedge the drawer shut.
 		error = '';
@@ -423,6 +454,25 @@
 					<p class="mt-3 text-sm text-gray-500">Search for the job you're applying to.</p>
 				{/if}
 			{:else}
+				{#if pendingSwitch}
+					{@const picked = pendingSwitch}
+					<div class="mb-4 rounded border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
+						<p bind:this={switchNotice} tabindex="-1">
+							{#if review}
+								You have suggestions for <strong>{occupation.title}</strong> that are not applied yet. Switching to
+								<strong>{picked.title}</strong> discards them.
+							{:else}
+								Switch from <strong>{occupation.title}</strong> to <strong>{picked.title}</strong>?
+							{/if}
+						</p>
+						<div class="mt-2 flex flex-wrap gap-2">
+							<button class="secondary text-xs" onclick={keepOccupation}>Keep current job</button>
+							<button class="secondary text-xs" onclick={() => switchOccupation(picked)}>
+								{review ? 'Discard and switch' : 'Switch'}
+							</button>
+						</div>
+					</div>
+				{/if}
 				<div class="mb-4 flex items-start justify-between gap-2">
 					<div class="min-w-0">
 						<p class="text-xs text-gray-500">Tailoring for</p>
