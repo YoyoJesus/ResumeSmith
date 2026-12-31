@@ -52,7 +52,6 @@
 				type="text"
 				bind:value={newName}
 				placeholder={newPlaceholder}
-				class="text-xs !py-1"
 				onkeydown={(e) => e.key === 'Enter' && create()}
 			/>
 			<button class="primary text-xs px-2 py-1 shrink-0" onclick={create} disabled={!newName.trim()}>Create</button>
