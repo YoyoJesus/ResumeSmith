@@ -19,9 +19,16 @@ A privacy-conscious resume and CV builder with live Typst rendering, PDF export,
 
 ## Privacy
 
-Uploaded files are processed in the browser. Before anything goes to AI, you see the extracted text, its metrics, and a preview. Clicking **Send to AI and fill in my resume/CV** sends only the extracted text and metrics to `/api/extract`, never the original file.
+What leaves the browser depends on the feature:
 
-Upload limits:
+- **Importing a resume or CV.** The file is read in the browser. Before anything goes to AI, you see the extracted text's metrics and a preview. Clicking **Send to AI and fill in my resume/CV** sends the extracted text, file name, and metrics to `/api/extract`, never the original file. The text and how it was extracted go to OpenAI.
+- **Converting a Word template.** Clicking **Convert with AI** uploads the whole DOCX file to `/api/template/convert`. The server sends OpenAI its text, layout, styles, headers, footers, notes, and document properties, which can include the author's name. It does not send images.
+- **Loading a Typst template.** The `.typ` file stays in the browser.
+- **Tailoring to a job.** Clicking **Suggest resume changes** sends the resume in the editor, without hidden keywords, to `/api/onet/tailor`. The server sends OpenAI the entries and fields it can use, but not the contact section.
+
+The server handles these requests in memory and does not save the content.
+
+Import limits:
 
 - 5 MB file
 - 10 PDF pages (30 for an academic CV)
@@ -36,7 +43,7 @@ If the editor warns that it cannot save changes to browser storage, your edits a
 
 **Third parties.**
 
-- OpenAI receives extracted text for AI features, with `store: false`.
+- OpenAI receives the content listed above for import, template conversion, and tailoring, with `store: false`.
 - jsDelivr serves the OCR engine and its English language data when a PDF page needs OCR.
 - O\*NET receives occupation searches and the code of the occupation you pick, through ResumeSmith's server. When a [linked job](#jobsmith-link) opens in resume mode, its role is searched automatically, even if you never use the AI. The company and resume are not sent.
 - JobSmith's hidden page is loaded from `jobs.toolsmith.online` only when the link has a job ID. No resume content is sent to its server.
