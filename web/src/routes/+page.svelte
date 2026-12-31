@@ -31,6 +31,7 @@
 	import { compileErrorMessage } from '$lib/bibliography';
 	import { resetHighlights } from '$lib/ai-highlight';
 	import type { ResumeBackup } from '$lib/resume-backup';
+	import { jobIdFromHash } from '$lib/jobsmith';
 	import {
 		OWNED_LOCAL_STORAGE_KEYS,
 		OWNED_SESSION_STORAGE_KEYS,
@@ -41,6 +42,7 @@
 
 	import AppHeader from '$lib/components/AppHeader.svelte';
 	import BackupModal from '$lib/components/BackupModal.svelte';
+	import JobSmithBar from '$lib/components/JobSmithBar.svelte';
 	import ClearDataModal from '$lib/components/ClearDataModal.svelte';
 	import UploadModal from '$lib/components/UploadModal.svelte';
 	import TemplateModal from '$lib/components/TemplateModal.svelte';
@@ -91,6 +93,7 @@
 	let starPromptSeen = true;
 	let skipNextPersistence = false;
 	let saveFailed = $state(false);
+	let jobId = $state<string | null>(null);
 	let estimatedOverOnePage = $derived(data.documentType === 'resume' && estimateOverOnePage(data));
 	let compiledPageCount = $derived(preview?.pages.length ?? null);
 
@@ -132,6 +135,7 @@
 				customTemplates[documentType] = value;
 			}),
 		);
+		jobId = jobIdFromHash(location.hash);
 		hydrated = true;
 		return () => {
 			previewScheduler.dispose();
@@ -274,6 +278,8 @@
 	];
 </script>
 
+<svelte:window onhashchange={() => (jobId = jobIdFromHash(location.hash))} />
+
 <!--
 	Locked to the viewport from lg up so the page itself never scrolls: main takes
 	the leftover space and the two panels scroll inside it, which means header and
@@ -313,6 +319,10 @@
 				Use More → Backup / restore to download your data before leaving this page.
 			</p>
 		</div>
+	{/if}
+
+	{#if jobId}
+		{#key jobId}<JobSmithBar {jobId} {data} onRestore={applyBackup} />{/key}
 	{/if}
 
 	{#if data.documentType === 'resume'}
