@@ -100,8 +100,8 @@
 					Importing reads your file in the browser and shows you the text first. If you continue, that text, the file
 					name, and basic document measurements go to ResumeSmith's server, which passes the text to OpenAI. Tailoring
 					sends your resume to the server, which passes it to OpenAI without your contact details. Converting a Word
-					template uploads the whole .docx file, and its text and layout go to OpenAI. ResumeSmith does not save any of
-					it, and asks OpenAI not to store the responses.
+					template uploads the whole .docx file, and its text, layout, and document properties (such as the author's
+					name) go to OpenAI. ResumeSmith does not save any of it, and asks OpenAI not to store the responses.
 				</p>
 			</div>
 			<div>

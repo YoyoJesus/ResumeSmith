@@ -12,5 +12,5 @@ Expect an acknowledgment within seven days. Please allow time for a fix before d
 
 - API keys stay in server-only environment variables.
 - Uploaded content is untrusted and must pass size and validation gates.
-- Original resume files stay in the browser; only approved extracted text reaches AI routes.
+- Files imported as a resume or CV stay in the browser; only approved extracted text reaches `/api/extract`. Converting a Word template uploads the whole DOCX file to `/api/template/convert`.
 - Browser storage is convenience storage, not a vault.
