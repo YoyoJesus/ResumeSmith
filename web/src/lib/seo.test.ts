@@ -11,7 +11,7 @@ const SITE = 'https://resume.toolsmith.online/';
 const staticFile = (name: string) => readFileSync(fileURLToPath(new URL(`../../static/${name}`, import.meta.url)));
 
 describe('search metadata', () => {
-	const { head } = render(PageMeta);
+	const { head } = render(PageMeta, { props: { title: 'Title', description: 'Description' } });
 	const content = (key: string) => head.match(new RegExp(`(?:name|property)="${key}" content="([^"]*)"`))?.[1];
 
 	it('points the canonical, sitemap, and robots.txt at the production host', () => {
@@ -28,6 +28,14 @@ describe('search metadata', () => {
 		const png = staticFile(image.slice(SITE.length));
 		expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
 		expect([content('og:image:width'), content('og:image:height')]).toEqual(['1200', '630']);
+	});
+
+	it('gives other pages their own canonical, listed in the sitemap, without the app data', () => {
+		const path = 'typst-resume-template';
+		const page = render(PageMeta, { props: { path, title: 'Title', description: 'Description' } }).head;
+		expect(page).toContain(`<link rel="canonical" href="${SITE}${path}"`);
+		expect(page).not.toContain('application/ld+json');
+		expect(staticFile('sitemap.xml').toString()).toContain(`<loc>${SITE}${path}</loc>`);
 	});
 
 	it('emits valid structured data without ratings', () => {

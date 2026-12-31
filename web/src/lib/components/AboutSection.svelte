@@ -49,7 +49,8 @@
 						<li>
 							<strong class="text-gray-900">You can take the source with you.</strong> The layout is written in
 							{@render external('https://typst.app', 'Typst')}, an open source typesetting system. Download the .typ
-							file and keep editing it elsewhere.
+							file and keep editing it elsewhere, or start from the
+							<a href="/typst-resume-template" class={linkClass}>Typst resume template</a>.
 						</li>
 						<li>
 							<strong class="text-gray-900">You review AI edits before they apply.</strong> Tailoring compares your resume
@@ -127,12 +128,10 @@
 			<div>
 				<h3>Is the page A4 or US Letter?</h3>
 				<p>
-					The built-in template is A4. For US Letter, download
-					{@render external(
-						'https://github.com/YoyoJesus/ResumeSmith/blob/main/docs/examples/modern-teal.typ',
-						'this example template',
-					)}
-					and load it under Template.
+					The built-in template is A4. For US Letter, open Template and download the starter file. Change <code
+						>paper: "a4"</code
+					>
+					to <code>paper: "us-letter"</code> in it, then load it in the same dialog.
 				</p>
 			</div>
 		</div>

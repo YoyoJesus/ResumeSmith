@@ -1,23 +1,26 @@
 <script lang="ts">
-	const url = 'https://resume.toolsmith.online/';
-	const image = `${url}og-image.png`;
-	const title = 'Free Resume Builder with PDF Export | ResumeSmith';
-	const description =
-		'Build a resume or academic CV in your browser with a live preview and free PDF export. No account needed. Optional AI import and job tailoring.';
+	let { path = '', title, description }: { path?: string; title: string; description: string } = $props();
 
-	const structuredData = JSON.stringify({
-		'@context': 'https://schema.org',
-		'@type': 'WebApplication',
-		name: 'ResumeSmith',
-		url,
-		description,
-		image,
-		applicationCategory: 'BusinessApplication',
-		operatingSystem: 'Any',
-		browserRequirements: 'Requires JavaScript and WebAssembly',
-		isAccessibleForFree: true,
-		offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-	});
+	const site = 'https://resume.toolsmith.online/';
+	const image = `${site}og-image.png`;
+	let url = $derived(site + path);
+
+	// Describes the app itself, so only the home page carries it.
+	let structuredData = $derived(
+		JSON.stringify({
+			'@context': 'https://schema.org',
+			'@type': 'WebApplication',
+			name: 'ResumeSmith',
+			url,
+			description,
+			image,
+			applicationCategory: 'BusinessApplication',
+			operatingSystem: 'Any',
+			browserRequirements: 'Requires JavaScript and WebAssembly',
+			isAccessibleForFree: true,
+			offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+		}),
+	);
 </script>
 
 <svelte:head>
@@ -39,5 +42,7 @@
 	<meta name="twitter:description" content={description} />
 	<meta name="twitter:image" content={image} />
 	<meta name="twitter:image:alt" content="ResumeSmith, a free resume builder, beside a sample one-page resume" />
-	{@html `<script type="application/ld+json">${structuredData}</` + 'script>'}
+	{#if !path}
+		{@html `<script type="application/ld+json">${structuredData}</` + 'script>'}
+	{/if}
 </svelte:head>

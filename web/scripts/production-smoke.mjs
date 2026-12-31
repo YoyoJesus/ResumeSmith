@@ -41,3 +41,14 @@ test('prerendered home page has its metadata and copy without JavaScript', async
 	assert.match(html, /What do the AI features send\?/);
 	assert.match(html, /src="\/sample-resume\.webp"/);
 });
+
+test('prerendered Typst template page links a complete, package-free template', async () => {
+	const pages = new URL('../.svelte-kit/output/prerendered/pages/', import.meta.url);
+	const html = await readFile(new URL('typst-resume-template.html', pages), 'utf8');
+	assert.equal(html.match(/<h1[ >]/g)?.length, 1);
+	assert.match(html, /<link rel="canonical" href="https:\/\/resume\.toolsmith\.online\/typst-resume-template"/);
+	assert.match(html, /href="\/typst-resume-template\.typ"/);
+	const template = await readFile(new URL('typst-resume-template.typ', pages), 'utf8');
+	assert.match(template, /author-name: "Jordan Example"/);
+	assert.doesNotMatch(template, /#import/);
+});
