@@ -3,14 +3,28 @@
 	import { trapDialogTab } from '$lib/dialog-focus';
 	import { onetStore } from '$lib/onet-store';
 	import { downloadBlob } from '$lib/browser-download';
-	import { createBackup, MAX_BACKUP_BYTES, persistBackup, readBackupFile, type ResumeBackup } from '$lib/resume-backup';
+	import {
+		backupFilename,
+		createBackup,
+		MAX_BACKUP_BYTES,
+		persistBackup,
+		readBackupFile,
+		type ResumeBackup,
+	} from '$lib/resume-backup';
 	import type { ResumeData } from '$lib/types';
 
 	let {
 		open = $bindable(),
 		data,
+		offer = null,
 		onRestore,
-	}: { open: boolean; data: ResumeData; onRestore: (backup: ResumeBackup) => void } = $props();
+	}: {
+		open: boolean;
+		data: ResumeData;
+		/** A checked backup from a linked JobSmith job, confirmed here instead of choosing a file. */
+		offer?: ResumeBackup | null;
+		onRestore: (backup: ResumeBackup) => void;
+	} = $props();
 	let dialog = $state<HTMLDivElement>();
 	let fileInput = $state<HTMLInputElement>();
 	let pending = $state<ResumeBackup | null>(null);
@@ -34,6 +48,7 @@
 
 	$effect(() => {
 		if (!open) return;
+		pending = offer;
 		const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
 		void tick().then(() => dialog?.focus());
 		return () => opener?.focus();
@@ -53,8 +68,7 @@
 		status = '';
 		try {
 			const text = createBackup(data, $onetStore);
-			const today = new Date().toISOString().slice(0, 10);
-			downloadBlob(new Blob([text], { type: 'application/json;charset=utf-8' }), `resumesmith-backup-${today}.json`);
+			downloadBlob(new Blob([text], { type: 'application/json;charset=utf-8' }), backupFilename());
 			status = 'Current editable data downloaded.';
 		} catch (cause) {
 			error = cause instanceof Error ? cause.message : 'Could not download the backup.';
@@ -118,7 +132,9 @@
 			onkeydown={onDialogKeydown}
 		>
 			<div class="flex items-center justify-between gap-3">
-				<h2 id="backup-title" class="text-lg font-semibold">Editable backup</h2>
+				<h2 id="backup-title" class="text-lg font-semibold">
+					{offer ? 'Load resume from JobSmith?' : 'Editable backup'}
+				</h2>
 				<button class="secondary px-2 py-1 text-sm" onclick={close} disabled={reading}>Close</button>
 			</div>
 			<p class="text-sm text-gray-700">
@@ -127,17 +143,19 @@
 				template stays active after restore.
 			</p>
 			<button class="secondary" onclick={downloadCurrent}>Download current data</button>
-			<div>
-				<label for="backup-file">Restore a backup (JSON, up to {MAX_BACKUP_BYTES / (1024 * 1024)} MB)</label>
-				<input
-					bind:this={fileInput}
-					id="backup-file"
-					type="file"
-					accept=".json,application/json"
-					onchange={chooseFile}
-					disabled={reading}
-				/>
-			</div>
+			{#if !offer}
+				<div>
+					<label for="backup-file">Restore a backup (JSON, up to {MAX_BACKUP_BYTES / (1024 * 1024)} MB)</label>
+					<input
+						bind:this={fileInput}
+						id="backup-file"
+						type="file"
+						accept=".json,application/json"
+						onchange={chooseFile}
+						disabled={reading}
+					/>
+				</div>
+			{/if}
 			{#if reading}<p role="status" class="text-sm text-gray-600">Reading backup...</p>{/if}
 			{#if pending}
 				<div class="rounded border border-gray-300 bg-gray-50 p-3 text-sm" aria-label="Restore summary">

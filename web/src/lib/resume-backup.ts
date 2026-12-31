@@ -228,6 +228,10 @@ export function createBackup(resume: ResumeData, occupation: OnetOccupationRef |
 	return text;
 }
 
+export function backupFilename(): string {
+	return `resumesmith-backup-${new Date().toISOString().slice(0, 10)}.json`;
+}
+
 export function parseBackup(text: string): ResumeBackup {
 	withinLimit(text);
 	let parsed: unknown;
