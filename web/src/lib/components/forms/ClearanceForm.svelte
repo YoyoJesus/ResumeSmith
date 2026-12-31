@@ -1,9 +1,9 @@
 <script lang="ts">
+	import { EntryCard } from 'smithui';
 	import type { ResumeData, ClearanceLevel, ClearanceStatus } from '$lib/types';
 	import { generateId } from '$lib/resume-utils';
 	import { aiFilled, clearHighlight } from '$lib/ai-highlight';
 	import { moveWithHighlights } from '$lib/reorder';
-	import EntryCard from '../EntryCard.svelte';
 	import MonthField from '../MonthField.svelte';
 
 	let { data }: { data: ResumeData } = $props();

@@ -1,11 +1,11 @@
 <script lang="ts">
+	import { EntryCard } from 'smithui';
 	import type { ResumeData } from '$lib/types';
 	import { customSectionKey } from '$lib/types';
 	import { generateId } from '$lib/resume-utils';
 	import { aiFilled, clearHighlight } from '$lib/ai-highlight';
 	import { moveWithHighlights } from '$lib/reorder';
 	import BulletEditor from '../BulletEditor.svelte';
-	import EntryCard from '../EntryCard.svelte';
 
 	let { data }: { data: ResumeData } = $props();
 
