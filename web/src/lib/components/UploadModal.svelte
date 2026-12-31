@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { tick } from 'svelte';
+	import { SegmentedControl } from 'smithui';
 	import { pageview } from '@vercel/analytics';
 	import { trapDialogTab } from '$lib/dialog-focus';
 	import { resumeStore } from '$lib/store';
@@ -10,7 +11,7 @@
 	import { MAX_CV_PDF_PAGES, MAX_PDF_PAGES } from '$lib/document-quality';
 	import { buildResumeFromCvExtraction } from '$lib/cv-extraction';
 	import { failedParts, mergedCv, runCvImport, startCvImport, type CvImportState } from '$lib/cv-import';
-	import { documentTypes, documentTypeLabels, type DocumentType, type ExtractedResume } from '$lib/types';
+	import { documentTypeOptions, type DocumentType, type ExtractedResume } from '$lib/types';
 
 	let {
 		open = $bindable(),
@@ -216,17 +217,8 @@
 			</div>
 
 			{#if status === 'idle'}
-				<div class="flex rounded-md bg-gray-200 p-0.5 w-fit" role="group" aria-label="Import as">
-					{#each documentTypes as type}
-						<button
-							type="button"
-							class="px-3 py-1 text-sm {importType === type
-								? 'bg-white text-gray-900 shadow-sm'
-								: 'text-gray-600 hover:text-gray-900'}"
-							aria-pressed={importType === type}
-							onclick={() => (importType = type)}>{documentTypeLabels[type]}</button
-						>
-					{/each}
+				<div class="w-fit">
+					<SegmentedControl label="Import as" options={documentTypeOptions} bind:value={importType} />
 				</div>
 				<p class="text-sm text-gray-600">Text is read in your browser. Review it before sending it to AI.</p>
 				{#if importType === 'cv'}

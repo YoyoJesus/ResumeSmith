@@ -1,5 +1,6 @@
+import { _resolveAssets } from '@myriaddreamin/typst.ts/dist/esm/options.init.mjs';
 import { describe, it, expect } from 'vitest';
-import { DEFAULT_FONT_FAMILY, FONT_OPTIONS, fontFamily, fontFilesFor, stepFontSize } from './fonts';
+import { DEFAULT_FONT_FAMILY, FONT_OPTIONS, fontAssets, fontFamily, fontFilesFor, stepFontSize } from './fonts';
 
 describe('fontFamily', () => {
 	it('keeps a curated family', () => {
@@ -22,16 +23,19 @@ describe('fontFilesFor', () => {
 		const files = fontFilesFor(['Lato', 'Lato']);
 		expect(files).toHaveLength(4);
 		expect(new Set(files).size).toBe(4);
-		expect(files.every((file) => file.startsWith('https://cdn.jsdelivr.net/fontsource/fonts/lato@5.3.0/'))).toBe(true);
+		expect(files.every((file) => file.startsWith('/fonts/lato-'))).toBe(true);
 	});
 
 	it('ignores families that are not on the list', () => {
 		expect(fontFilesFor(['https://evil.example/font.ttf'])).toEqual([]);
 	});
 
-	it('pins every web font to a fixed version', () => {
-		const files = FONT_OPTIONS.flatMap((option) => option.files);
-		expect(files.every((file) => /@\d+\.\d+\.\d+\//.test(file))).toBe(true);
+	it('hosts every font the compiler loads', () => {
+		const hosted = Object.keys(import.meta.glob('/static/fonts/*.{otf,ttf}')).map((path) =>
+			path.replace('/static', ''),
+		);
+		const loaded = [..._resolveAssets(fontAssets), ...FONT_OPTIONS.flatMap((option) => option.files)];
+		expect(loaded.sort()).toEqual(hosted.sort());
 	});
 });
 

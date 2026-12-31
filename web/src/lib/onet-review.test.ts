@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { sameRevision, applyTailorReview, stageTailorReview, undoTailorReview } from './onet-review';
+import { sameRevision, applyTailorReview, pickOutcome, stageTailorReview, undoTailorReview } from './onet-review';
 import { defaultResumeData, type ResumeData } from './types';
 import type { TailorEdit } from './onet-types';
 
@@ -307,5 +307,20 @@ describe('sameRevision', () => {
 		reorderedAfter.workExperience[0].bullets.reverse();
 		expect(sameRevision(applied.undo!.after, reorderedAfter)).toBe(false);
 		expect(undoTailorReview(reorderedAfter, applied.undo!).stale).toBe(true);
+	});
+});
+
+describe('picking an occupation outside the drawer', () => {
+	it('keeps the current occupation and its review when it is picked again', () => {
+		expect(pickOutcome('15-1252.00', '15-1252.00', true)).toBe('keep');
+	});
+
+	it('asks before unapplied suggestions are discarded', () => {
+		expect(pickOutcome('15-1252.00', '29-1141.00', true)).toBe('ask');
+	});
+
+	it('switches when nothing would be lost', () => {
+		expect(pickOutcome('15-1252.00', '29-1141.00', false)).toBe('switch');
+		expect(pickOutcome(undefined, '29-1141.00', false)).toBe('switch');
 	});
 });

@@ -1,5 +1,7 @@
 import { beforeEach, expect, it, vi } from 'vitest';
 
+type MockFont = { info: { family: string }[]; blob: () => Uint8Array };
+
 const mocks = vi.hoisted(() => {
 	const session = {
 		renderSvg: vi
@@ -14,13 +16,17 @@ const mocks = vi.hoisted(() => {
 		vector: vi.fn().mockResolvedValue(new Uint8Array([2])),
 		runWithSession: vi.fn(async (_options, work) => work(session)),
 		setCompilerInitOptions: vi.fn(),
-		loadFonts: vi.fn((files: string[]) => ({ files })),
+		loadFonts: vi.fn((fonts: MockFont[], _options: unknown) => ({ fonts })),
+		initWasm: vi.fn().mockResolvedValue(undefined),
 		instances: 0,
 		session,
 	};
 });
 
-vi.mock('@myriaddreamin/typst.ts', () => ({ loadFonts: mocks.loadFonts }));
+vi.mock('@myriaddreamin/typst.ts/dist/esm/options.init.mjs', async (importOriginal) => ({
+	...(await importOriginal<object>()),
+	loadFonts: mocks.loadFonts,
+}));
 
 vi.mock('@myriaddreamin/typst.ts/dist/esm/contrib/snippet.mjs', () => ({
 	TypstSnippet: class {
@@ -34,6 +40,12 @@ vi.mock('@myriaddreamin/typst.ts/dist/esm/contrib/snippet.mjs', () => ({
 		getRenderer = vi.fn().mockResolvedValue({ runWithSession: mocks.runWithSession });
 	},
 }));
+
+vi.mock('@myriaddreamin/typst-ts-web-compiler', () => ({ default: mocks.initWasm }));
+vi.mock('@myriaddreamin/typst-ts-renderer', () => ({ default: mocks.initWasm }));
+
+const fetchMock = vi.fn(async (_url: string) => new Response(new Uint8Array([7])));
+vi.stubGlobal('fetch', fetchMock);
 
 import { compileToPdf, compileToPreview, setDocumentFonts } from './pdf-compiler';
 
@@ -77,10 +89,65 @@ it.each([
 	expect(mocks.session.retrievePagesInfo).not.toHaveBeenCalled();
 });
 
-it('builds the default compiler without downloading web fonts', async () => {
-	setDocumentFonts(['Libertinus Serif', 'New Computer Modern']);
-	await compileToPdf('Hi');
-	expect(mocks.loadFonts).not.toHaveBeenCalled();
+const fetched = () => fetchMock.mock.calls.map(([url]) => url);
+
+it('builds the default compiler without web fonts', async () => {
+	vi.resetModules();
+	const fresh = await import('./pdf-compiler');
+	fresh.setDocumentFonts(['Libertinus Serif', 'New Computer Modern']);
+	await fresh.compileToPdf('Hi');
+
+	const [fonts] = mocks.loadFonts.mock.calls[0];
+	expect(fonts).toHaveLength(17);
+	expect(fetched().sort()).toEqual([
+		'/fonts/LibertinusSerif-Bold.otf',
+		'/fonts/LibertinusSerif-Regular.otf',
+		'/typst_ts_renderer_bg.wasm',
+		'/typst_ts_web_compiler_bg.wasm',
+	]);
+});
+
+it('downloads a font Typst asks for and compiles again with it', async () => {
+	vi.resetModules();
+	const fresh = await import('./pdf-compiler');
+	await fresh.initCompiler();
+	const mathFont = () =>
+		mocks.loadFonts.mock.lastCall![0].find((font) => font.info[0].family === 'New Computer Modern Math')!;
+	const seen: number[] = [];
+	mocks.pdf.mockClear();
+	mocks.pdf.mockImplementation(async ({ mainContent }: { mainContent: string }) => {
+		if (mainContent) seen.push(mathFont().blob().length);
+		return new Uint8Array([seen.length]);
+	});
+
+	await expect(fresh.compileToPdf('$x$')).resolves.toEqual(new Uint8Array([2]));
+	expect(seen).toEqual([0, 1]);
+	expect(fetched().filter((url) => url.includes('NewCMMath'))).toHaveLength(1);
+	expect(fetched().filter((url) => url.endsWith('.wasm'))).toHaveLength(2);
+	mocks.pdf.mockResolvedValue(new Uint8Array([1]));
+});
+
+it('reports a font that cannot be downloaded and retries on the next compile', async () => {
+	vi.resetModules();
+	const fresh = await import('./pdf-compiler');
+	await fresh.initCompiler();
+	mocks.pdf.mockImplementation(async ({ mainContent }: { mainContent: string }) => {
+		if (mainContent) mocks.loadFonts.mock.lastCall![0][0].blob();
+		return new Uint8Array([1]);
+	});
+
+	fetchMock.mockResolvedValueOnce(new Response(null, { status: 503 }));
+	await expect(fresh.compileToPdf('`x`')).rejects.toThrow('Could not download /fonts/');
+	await expect(fresh.compileToPdf('`x`')).resolves.toEqual(new Uint8Array([1]));
+	mocks.pdf.mockResolvedValue(new Uint8Array([1]));
+});
+
+it('retries the WASM download after a failure', async () => {
+	vi.resetModules();
+	const fresh = await import('./pdf-compiler');
+	mocks.initWasm.mockRejectedValueOnce(new Error('offline')).mockRejectedValueOnce(new Error('offline'));
+	await expect(fresh.compileToPdf('Hi')).rejects.toThrow('offline');
+	await expect(fresh.compileToPdf('Hi')).resolves.toEqual(new Uint8Array([1]));
 });
 
 it('builds one compiler for a web font selection and reuses it', async () => {
@@ -91,8 +158,8 @@ it('builds one compiler for a web font selection and reuses it', async () => {
 
 	expect(mocks.instances).toBe(before + 1);
 	expect(mocks.loadFonts).toHaveBeenCalledTimes(1);
-	const [files] = mocks.loadFonts.mock.calls[0];
-	expect(files).toHaveLength(4);
-	expect(files.every((file: string) => file.includes('/lato@'))).toBe(true);
-	expect(mocks.setCompilerInitOptions).toHaveBeenCalledWith(expect.objectContaining({ beforeBuild: [{ files }] }));
+	const [fonts] = mocks.loadFonts.mock.calls[0];
+	expect(fonts).toHaveLength(21);
+	expect(fonts.slice(0, 4).every((font) => font.info[0].family === 'Lato')).toBe(true);
+	expect(mocks.setCompilerInitOptions).toHaveBeenCalledWith(expect.objectContaining({ beforeBuild: [{ fonts }] }));
 });

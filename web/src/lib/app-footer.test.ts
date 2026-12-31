@@ -7,6 +7,8 @@ import { footerStore } from './footer-store';
 
 const file = fileURLToPath(new URL('./components/AppFooter.svelte', import.meta.url));
 
+const props = { onHide: () => {} };
+
 describe('footer', () => {
 	let html: string;
 
@@ -14,7 +16,7 @@ describe('footer', () => {
 		// vite.config.ts injects the version at build time; the test environment has no such define.
 		(globalThis as { __APP_VERSION__?: string }).__APP_VERSION__ = 'Test';
 		const { default: AppFooter } = await import('./components/AppFooter.svelte');
-		html = render(AppFooter).body.replace(/<!--.*?-->/g, '');
+		html = render(AppFooter, { props }).body.replace(/<!--.*?-->/g, '');
 	});
 
 	it('compiles without accessibility warnings', () => {
@@ -55,7 +57,7 @@ describe('footer', () => {
 		footerStore.toggle();
 		try {
 			expect(
-				render(AppFooter)
+				render(AppFooter, { props })
 					.body.replace(/<!--.*?-->/g, '')
 					.trim(),
 			).toBe('');

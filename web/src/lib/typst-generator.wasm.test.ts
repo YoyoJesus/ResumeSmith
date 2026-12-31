@@ -149,3 +149,14 @@ it('rejects a malformed bibliography at compile time', TIMEOUT, async () => {
 	const markup = bibliographyMarkup({ name: 'refs.bib', source: '@article{doe, title={Unclosed}', style: 'apa' });
 	await expect($typst.svg({ mainContent: markup })).rejects.toThrow(/BibLaTeX/);
 });
+
+it('compiles a skills section with a categoryless entry', TIMEOUT, async () => {
+	const data = structuredClone(defaultResumeData);
+	data.personalInfo.name = 'Test Person';
+	data.skills = [
+		{ id: 's1', category: '', skills: 'Python, SQL' },
+		{ id: 's2', category: 'Tools', skills: 'Git' },
+		{ id: 's3', category: 'Languages', skills: '' },
+	];
+	await expect($typst.svg({ mainContent: generateTypstCode(data) })).resolves.toBeTruthy();
+});

@@ -148,8 +148,11 @@ function generateSkills(skills: SkillCategory[]): string {
 	if (skills.length === 0) return '';
 
 	const skillLines = skills
-		.filter((s) => s.category.trim() && s.skills.trim())
-		.map((s) => `- *${typstMarkup(s.category)}:* ${typstMarkup(s.skills)}`)
+		.filter((s) => s.skills.trim())
+		.map((s) => {
+			const skillsText = typstMarkup(s.skills);
+			return s.category.trim() ? `- *${typstMarkup(s.category)}:* ${skillsText}` : `- ${skillsText}`;
+		})
 		.join('\n');
 
 	if (!skillLines) return '';
@@ -486,6 +489,14 @@ export function generateTypstCode(
 	const defaults = defaultResumeData.colors;
 	// Templates add https:// themselves.
 	const website = personalInfo.website.trim().replace(/^https?:\/\//i, '');
+	const linkedin =
+		personalInfo.linkedin
+			.trim()
+			.match(/^(?:https?:\/\/)?(?:www\.)?linkedin\.com\/in\/([^/?#\s]+)\/?(?:[?#]\S*)?$/i)?.[1] ??
+		personalInfo.linkedin;
+	const github =
+		personalInfo.github.trim().match(/^(?:https?:\/\/)?(?:www\.)?github\.com\/([a-z0-9-]+)\/?(?:[?#]\S*)?$/i)?.[1] ??
+		personalInfo.github;
 
 	const defaultCode = `#let head-color = rgb("${typstColor(colors.headColor, defaults.headColor)}")
 #let text-color = rgb("${typstColor(colors.textColor, defaults.textColor)}")
@@ -616,8 +627,8 @@ ${RESUME_CONTENT_MARKER}
   email: "${typstString(personalInfo.email)}",
   phone: "${typstString(personalInfo.phone)}",
 ${passLocation ? `  location: "${typstString(personalInfo.location.trim())}",\n` : ''}  website: "${typstString(website)}",
-  linkedin-user-id: "${typstString(personalInfo.linkedin)}",
-  github-username: "${typstString(personalInfo.github)}",
+  linkedin-user-id: "${typstString(linkedin)}",
+  github-username: "${typstString(github)}",
 )
 
 ${orderedSections}${hiddenKeywordsContent}

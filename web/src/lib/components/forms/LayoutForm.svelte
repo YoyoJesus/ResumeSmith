@@ -1,8 +1,8 @@
 <script lang="ts">
+	import { MoveControls } from 'smithui';
 	import type { ResumeData } from '$lib/types';
 	import { sectionLabel, defaultSectionOrder, customSectionKey } from '$lib/types';
 	import { moveAt, type MoveDirection } from '$lib/reorder';
-	import MoveControls from '$lib/components/MoveControls.svelte';
 
 	let { data }: { data: ResumeData } = $props();
 

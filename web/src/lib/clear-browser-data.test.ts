@@ -1,19 +1,13 @@
-import { describe, expect, it } from 'vitest';
-import { removeOwnedStorageKeys } from './clear-browser-data';
+import { expect, it } from 'vitest';
+import { OWNED_LOCAL_STORAGE_KEYS, OWNED_SESSION_STORAGE_KEYS } from './clear-browser-data';
 
-describe('removeOwnedStorageKeys', () => {
-	it('reports keys that could not be removed instead of claiming success', () => {
-		const result = removeOwnedStorageKeys(
-			{
-				getItem: (key) => (key === 'blocked' ? 'still here' : null),
-				removeItem: (key) => {
-					if (key === 'throws') throw new DOMException('denied', 'SecurityError');
-				},
-			},
-			['removed', 'blocked', 'throws'],
-		);
-
-		expect(result.removed).toEqual(['removed']);
-		expect(result.failed).toEqual(['blocked', 'throws']);
-	});
+it('keeps the storage keys that hold existing saved data', () => {
+	expect(OWNED_LOCAL_STORAGE_KEYS).toEqual([
+		'resumeData',
+		'onetSelection',
+		'cvBibliography',
+		'footerCollapsed',
+		'starPromptShown',
+	]);
+	expect(OWNED_SESSION_STORAGE_KEYS).toEqual(['customTypstTemplate', 'customTypstTemplate:cv']);
 });

@@ -1,7 +1,7 @@
-import { loadFonts } from '@myriaddreamin/typst.ts';
-import { TypstSnippet } from '@myriaddreamin/typst.ts/dist/esm/contrib/snippet.mjs';
+import type { TypstSnippet } from '@myriaddreamin/typst.ts/dist/esm/contrib/snippet.mjs';
+import type { LazyFont } from '@myriaddreamin/typst.ts/dist/esm/options.init.mjs';
 import { downloadBlob } from './browser-download';
-import { fontFilesFor } from './fonts';
+import { fontAssets, fontFilesFor } from './fonts';
 
 export interface PreviewPage {
 	pageOffset: number;
@@ -27,12 +27,64 @@ function pageInfoFromSvg(svg: string): PreviewPage[] {
 	return pages;
 }
 
+interface Compiler {
+	typst: TypstSnippet;
+	/** Fonts Typst asked for before they were downloaded. */
+	missingFonts: Set<string>;
+}
+
+// Every template uses these, so they download alongside the compiler. Other fonts wait until a document needs them.
+const PRELOADED_FONT_FILES = ['/fonts/LibertinusSerif-Regular.otf', '/fonts/LibertinusSerif-Bold.otf'];
+
+const fontData = new Map<string, Uint8Array>();
+
+async function downloadFont(file: string): Promise<void> {
+	if (fontData.has(file)) return;
+	const response = await fetch(file);
+	if (!response.ok) throw new Error(`Could not download ${file} (${response.status})`);
+	fontData.set(file, new Uint8Array(await response.arrayBuffer()));
+}
+
+type FontMetadata = { info: object[]; conditions: object[] };
+
+/** Describes a font from its metadata, so Typst picks fonts as usual but only reads the files it uses. */
+function lazyFont(file: string, metadata: FontMetadata, missingFonts: Set<string>): LazyFont {
+	return {
+		...metadata,
+		blob: () => {
+			const data = fontData.get(file);
+			if (!data) missingFonts.add(file);
+			return data ?? new Uint8Array();
+		},
+	};
+}
+
+type WasmGlue = { default: (options: { module_or_path: Promise<Response> }) => Promise<unknown> };
+
+const wasmLoads = new Map<string, Promise<unknown>>();
+
+/** Loads a WASM module once. Every compiler shares it, and a failed download can be retried. */
+function loadWasm(url: string, importGlue: () => Promise<WasmGlue>): Promise<unknown> {
+	const existing = wasmLoads.get(url);
+	if (existing) return existing;
+
+	const response = fetch(url);
+	const loading = importGlue().then((glue) => glue.default({ module_or_path: response }));
+	wasmLoads.set(url, loading);
+	loading.catch(() => wasmLoads.delete(url));
+	return loading;
+}
+
+const loadCompilerWasm = () =>
+	loadWasm('/typst_ts_web_compiler_bg.wasm', () => import('@myriaddreamin/typst-ts-web-compiler'));
+const loadRendererWasm = () => loadWasm('/typst_ts_renderer_bg.wasm', () => import('@myriaddreamin/typst-ts-renderer'));
+
 // Typst fonts are fixed when a compiler is built, so each font set gets its own compiler. Only the
-// web fonts a resume actually selects are downloaded; built-in fonts load with every compiler.
-const compilers = new Map<string, Promise<TypstSnippet>>();
+// web fonts a resume actually selects are offered to it; built-in fonts are part of every compiler.
+const compilers = new Map<string, Promise<Compiler>>();
 let documentFontFiles: string[] = [];
 
-function compilerFor(files: string[]): Promise<TypstSnippet> {
+function compilerFor(files: string[]): Promise<Compiler> {
 	const key = files.join('\n');
 	const existing = compilers.get(key);
 	if (existing) return existing;
@@ -43,20 +95,47 @@ function compilerFor(files: string[]): Promise<TypstSnippet> {
 	}
 
 	const compiler = (async () => {
-		const snippet = new TypstSnippet();
-		snippet.setCompilerInitOptions({
-			getModule: () => fetch('/typst_ts_web_compiler_bg.wasm').then((r) => r.arrayBuffer()),
-			beforeBuild: files.length > 0 ? [loadFonts(files)] : [],
-		});
-		snippet.setRendererInitOptions({
-			getModule: () => fetch('/typst_ts_renderer_bg.wasm').then((r) => r.arrayBuffer()),
-		});
-		await snippet.pdf({ mainContent: '' });
-		return snippet;
+		// Only previews need the renderer, so its download starts here but its errors surface there.
+		loadRendererWasm().catch(() => {});
+		const [{ TypstSnippet }, { loadFonts, _resolveAssets }, { default: fontInfo }] = await Promise.all([
+			import('@myriaddreamin/typst.ts/dist/esm/contrib/snippet.mjs'),
+			import('@myriaddreamin/typst.ts/dist/esm/options.init.mjs'),
+			import('./font-info.json'),
+			loadCompilerWasm(),
+			...[...files, ...PRELOADED_FONT_FILES].map(downloadFont),
+		]);
+		const metadata: Record<string, FontMetadata> = fontInfo;
+		const missingFonts = new Set<string>();
+		const fonts = [...files, ..._resolveAssets(fontAssets)].map((file) => lazyFont(file, metadata[file], missingFonts));
+		const typst = new TypstSnippet();
+		typst.setCompilerInitOptions({ beforeBuild: [loadFonts(fonts, { assets: false })] });
+		await typst.pdf({ mainContent: '' });
+		return { typst, missingFonts };
 	})();
 	compilers.set(key, compiler);
 	compiler.catch(() => compilers.delete(key));
 	return compiler;
+}
+
+/** Compiles, downloading any font the document turns out to need and compiling again with it. */
+async function compile(run: (typst: TypstSnippet) => Promise<Uint8Array | undefined>): Promise<{
+	typst: TypstSnippet;
+	data: Uint8Array | undefined;
+}> {
+	const files = documentFontFiles;
+	for (;;) {
+		const compiler = compilerFor(files);
+		const { typst, missingFonts } = await compiler;
+		const [result] = await Promise.allSettled([run(typst)]);
+		if (missingFonts.size === 0) {
+			if (result.status === 'rejected') throw result.reason;
+			return { typst, data: result.value };
+		}
+		// Typst remembers that a font was unavailable, so this compiler cannot be used again.
+		const key = files.join('\n');
+		if (compilers.get(key) === compiler) compilers.delete(key);
+		await Promise.all([...missingFonts].map(downloadFont));
+	}
 }
 
 /** Sets the font families the next compilations must be able to render. */
@@ -69,10 +148,8 @@ export async function initCompiler(): Promise<void> {
 }
 
 export async function compileToPdf(typstCode: string): Promise<Uint8Array> {
-	const typst = await compilerFor(documentFontFiles);
-
 	try {
-		const pdfData = await typst.pdf({ mainContent: typstCode });
+		const { data: pdfData } = await compile((typst) => typst.pdf({ mainContent: typstCode }));
 		if (!pdfData) throw new Error('PDF compilation returned no data');
 		return pdfData;
 	} catch (err) {
@@ -82,12 +159,11 @@ export async function compileToPdf(typstCode: string): Promise<Uint8Array> {
 }
 
 export async function compileToPreview(typstCode: string): Promise<CompiledPreview> {
-	const typst = await compilerFor(documentFontFiles);
-
 	try {
-		const vectorData = await typst.vector({ mainContent: typstCode });
+		const { typst, data: vectorData } = await compile((typst) => typst.vector({ mainContent: typstCode }));
 		if (!vectorData) throw new Error('Preview compilation returned no data');
 
+		await loadRendererWasm();
 		const renderer = await typst.getRenderer();
 		return renderer.runWithSession({ format: 'vector', artifactContent: vectorData }, async (session) => {
 			const svg = await session.renderSvg({});

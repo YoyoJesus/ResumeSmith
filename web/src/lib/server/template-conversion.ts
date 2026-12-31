@@ -233,10 +233,10 @@ export function generateTypstTemplateFromDesign(input: TemplateDesign): string {
   [ #company#if location != "" { [ | #location] } ]
   text(size: 8pt, fill: muted)[#period-worked(start-date, end-date)]`
 			: `grid(
-    columns: (1fr, auto), column-gutter: 1em,
+    columns: (1fr, auto), column-gutter: 1em, row-gutter: 0.62em,
     [#text(weight: 700, fill: primary)[#title] #if company != "" { [at #company] }],
     text(weight: 600)[#period-worked(start-date, end-date)],
-    text(fill: muted)[#location], [],
+    ..if location != "" { (text(fill: muted)[#location],) },
   )`;
 
 	return `#let primary = rgb("${primary}")
@@ -314,7 +314,7 @@ export function generateTypstTemplateFromDesign(input: TemplateDesign): string {
 
 #let education-heading(institution, location, degree, major, start-date, end-date, concentration: "", minor: "", body) = {
   grid(
-    columns: (1fr, auto), column-gutter: 1em,
+    columns: (1fr, auto), column-gutter: 1em, row-gutter: 0.62em,
     text(weight: 700, fill: primary)[#institution], text(weight: 600)[#period-worked(start-date, end-date)],
     text(fill: muted)[#(degree, major, if concentration != "" { "Concentration in " + concentration } else { "" }, if minor != "" { "Minor in " + minor } else { "" }).filter(detail => detail != "").join(", ")], text(fill: muted)[#location],
   )

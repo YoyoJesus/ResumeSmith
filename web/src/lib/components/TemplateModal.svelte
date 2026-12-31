@@ -188,7 +188,10 @@
 			{#if pendingDocx}
 				<div class="space-y-3 rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm text-blue-950">
 					<p class="font-medium break-words">{pendingDocx.name}</p>
-					<p>This Word file is sent to AI for conversion. Images and some styling may not carry over.</p>
+					<p>
+						Converting uploads this whole Word file to ResumeSmith's server, which sends its text, layout, and document
+						properties (such as the author's name) to OpenAI. Images and some styling may not carry over.
+					</p>
 					<div class="flex justify-end gap-2">
 						<button class="secondary" type="button" onclick={() => (pendingDocx = null)}>Cancel</button>
 						<button class="primary" type="button" onclick={() => pendingDocx && loadTemplate(pendingDocx, true)}
@@ -200,7 +203,7 @@
 				<button
 					type="button"
 					disabled={isBusy}
-					class="w-full rounded-lg border-2 border-dashed p-7 text-center transition-colors disabled:cursor-wait {dragOver
+					class="w-full rounded-lg border-2 border-dashed p-7 text-center transition-colors disabled:cursor-wait! disabled:opacity-100! {dragOver
 						? 'border-purple-500 bg-purple-50'
 						: 'border-gray-300 hover:border-gray-400'}"
 					ondragover={(event) => {

@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { get } from 'svelte/store';
 import { createResumeStore, mergeWithDefaults } from './store';
+import { RESUME_STORAGE_KEY } from './resume-backup';
 import { defaultResumeData } from './types';
 
 afterEach(() => {
@@ -14,6 +15,34 @@ describe('loadFromStorage', () => {
 		const store = createResumeStore();
 		store.loadFromStorage();
 		expect(get(store).achievements[0].date).toBe('Spring 2023');
+	});
+});
+
+describe('saveToStorage', () => {
+	it('reports a failed write and saves the current edits when storage recovers', () => {
+		const setItem = vi.fn().mockImplementationOnce(() => {
+			throw new DOMException('Full', 'QuotaExceededError');
+		});
+		vi.stubGlobal('window', { localStorage: { setItem } });
+		const store = createResumeStore();
+		const data = get(store);
+		data.personalInfo.name = 'Alex';
+
+		expect(store.saveToStorage(data)).toBe(false);
+		expect(get(store).personalInfo.name).toBe('Alex');
+
+		data.personalInfo.name = 'Alex Example';
+		expect(store.saveToStorage(data)).toBe(true);
+		expect(setItem).toHaveBeenLastCalledWith(RESUME_STORAGE_KEY, JSON.stringify(data));
+	});
+
+	it('reports failure when the browser blocks access to localStorage itself', () => {
+		vi.stubGlobal('window', {
+			get localStorage() {
+				throw new DOMException('Blocked', 'SecurityError');
+			},
+		});
+		expect(createResumeStore().saveToStorage(defaultResumeData)).toBe(false);
 	});
 });
 

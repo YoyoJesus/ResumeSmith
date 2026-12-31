@@ -1,11 +1,11 @@
 <script lang="ts">
+	import { MoveControls } from 'smithui';
 	import type { Attachment } from 'svelte/attachments';
 	import { tick } from 'svelte';
 	import { aiFilled, clearHighlight } from '$lib/ai-highlight';
 	import { bulletFocusAfterRemove } from '$lib/focus-after-remove';
 	import { toSingleLine } from '$lib/resume-utils';
 	import { moveAt, moveWithHighlights, type MoveDirection } from '$lib/reorder';
-	import MoveControls from './MoveControls.svelte';
 
 	let {
 		bullets = $bindable(),
@@ -75,7 +75,7 @@
 <div bind:this={listEl}>
 	<div class="mb-2 flex items-center justify-between gap-2">
 		<span class="text-sm font-medium text-gray-700">{label}</span>
-		<button bind:this={addButton} type="button" class="add text-xs" onclick={addBullet}>+ Add bullet</button>
+		<button bind:this={addButton} type="button" class="editor-action" onclick={addBullet}>+ Add bullet</button>
 	</div>
 	{#each bullets as _, bi (bulletKeys[bi] ?? `pending-${bi}`)}
 		<div class="mb-2 flex flex-wrap items-start gap-x-2 gap-y-1" data-bullet-row>
@@ -150,23 +150,6 @@
 		margin-left: auto;
 	}
 
-	.add {
-		padding: 0.25rem 0.5rem;
-		color: var(--color-gray-600, #4b5563);
-		background-color: transparent;
-	}
-
-	.add:hover {
-		background-color: var(--color-gray-100, #f3f4f6);
-		color: var(--color-gray-900, #111827);
-	}
-
-	.add:focus-visible,
-	.remove:focus-visible {
-		outline: 2px solid var(--color-blue-500, #3b82f6);
-		outline-offset: 1px;
-	}
-
 	.remove {
 		display: inline-flex;
 		align-items: center;
@@ -184,6 +167,7 @@
 	}
 
 	.remove:focus-visible {
-		outline-color: var(--color-red-500, #ef4444);
+		outline: 2px solid var(--color-red-500, #ef4444);
+		outline-offset: 1px;
 	}
 </style>

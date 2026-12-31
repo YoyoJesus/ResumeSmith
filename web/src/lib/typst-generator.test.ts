@@ -83,6 +83,26 @@ describe('generateTypstCode contact details', () => {
 			expect(generateTypstCode(data)).toContain('website: "jane.dev/cv"');
 		},
 	);
+
+	it.each([
+		['https://www.linkedin.com/in/sample-name/', 'https://www.github.com/sample-name/'],
+		['linkedin.com/in/sample-name', 'github.com/sample-name'],
+		[' www.linkedin.com/in/sample-name/ ', ' www.github.com/sample-name/ '],
+		['http://linkedin.com/in/sample-name?trk=example', 'http://github.com/sample-name/#profile'],
+		['sample-name', 'sample-name'],
+	])('generates username fields from %s and %s', (linkedin, github) => {
+		const data = structuredClone(defaultResumeData);
+		Object.assign(data.personalInfo, { linkedin, github });
+		const customTemplate = `#let custom = true\n${RESUME_CONTENT_MARKER}\n`;
+		for (const template of [undefined, customTemplate]) {
+			const code = generateTypstCode(data, template);
+			expect(code).toContain('linkedin-user-id: "sample-name",');
+			expect(code).toContain('github-username: "sample-name",');
+			if (template) expect(code).toContain('#let custom = true');
+		}
+		expect(data.personalInfo.linkedin).toBe(linkedin);
+		expect(data.personalInfo.github).toBe(github);
+	});
 });
 
 describe('generateTypstCode clearance section', () => {
@@ -342,6 +362,35 @@ describe('custom Typst templates', () => {
 		const code = generateTypstCode(baseData([]), '#let custom-style = true');
 		expect(code).toContain('#let head-color');
 		expect(code).not.toContain('#let custom-style');
+	});
+});
+
+describe('generateTypstCode skills section', () => {
+	it('includes skills with no category and omits entries with no skills', () => {
+		const content = contentOf(
+			withOverrides({
+				skills: [
+					{ id: 's1', category: '', skills: 'Python, SQL' },
+					{ id: 's2', category: 'Tools', skills: 'Git' },
+					{ id: 's3', category: 'Languages', skills: '   ' },
+					{ id: 's4', category: '   ', skills: 'Go' },
+				],
+			}),
+		);
+
+		expect(content).toContain('= Skills\n#skills[\n- Python, SQL\n- *Tools:* Git\n- Go\n]');
+		expect(content).not.toContain('- **:');
+		expect(content).not.toContain('Languages');
+	});
+
+	it('keeps entries with both fields formatted as before', () => {
+		const content = contentOf(
+			withOverrides({
+				skills: [{ id: 's1', category: 'Tools', skills: 'TypeScript' }],
+			}),
+		);
+
+		expect(content).toContain('= Skills\n#skills[\n- *Tools:* TypeScript\n]');
 	});
 });
 
