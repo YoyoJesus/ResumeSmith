@@ -490,7 +490,7 @@
 					<p class="mt-0.5 text-xs text-blue-900">
 						AI suggests changes for this job. Review before and after text, then apply only the suggestions you choose.
 					</p>
-					<label class="mt-3 mb-0! flex! items-center gap-2 font-normal!">
+					<label class="editor-check mt-3">
 						<input
 							type="checkbox"
 							checked={data.hiddenKeywords.enabled}
@@ -568,7 +568,7 @@
 							<ul class="space-y-3">
 								{#each review.suggestions as suggestion (suggestion.id)}
 									<li class="rounded border border-gray-200 p-2 text-xs">
-										<label class="mb-0! flex! items-start gap-2">
+										<label class="editor-check items-start!">
 											<input
 												type="checkbox"
 												checked={selectedIds.includes(suggestion.id)}
