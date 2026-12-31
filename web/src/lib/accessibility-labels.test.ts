@@ -21,9 +21,9 @@ describe('form labels', () => {
 	});
 });
 
-describe('header', () => {
-	it('compiles without accessibility warnings', () => {
-		const file = resolve(components, 'AppHeader.svelte');
+describe('page bars', () => {
+	it.each(['AppHeader.svelte', 'JobSmithBar.svelte'])('compiles %s without accessibility warnings', (name) => {
+		const file = resolve(components, name);
 		const result = compile(readFileSync(file, 'utf8'), { filename: file, generate: false });
 		expect(result.warnings.filter((warning) => warning.code.startsWith('a11y_'))).toEqual([]);
 	});
