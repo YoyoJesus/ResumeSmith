@@ -80,6 +80,12 @@
 		footerStore.saveToStorage();
 	}
 
+	function showAbout() {
+		const about = document.getElementById('about');
+		about?.focus({ preventScroll: true });
+		about?.scrollIntoView();
+	}
+
 	function onMenuButtonKeydown(event: KeyboardEvent) {
 		if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
 		event.preventDefault();
@@ -135,7 +141,10 @@
 	<div class="max-w-7xl mx-auto px-4 py-3 sm:px-6 lg:px-8">
 		<div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
 			<div class="flex flex-wrap items-center gap-x-3 gap-y-2 lg:gap-x-4">
-				<h1 class="text-xl lg:text-2xl font-bold text-gray-900">ResumeSmith</h1>
+				<div>
+					<p class="text-xl leading-tight font-bold text-gray-900">ResumeSmith</p>
+					<h1 class="text-xs leading-tight text-gray-600">Free resume builder</h1>
+				</div>
 				<div class="flex rounded-md bg-gray-200 p-0.5" role="group" aria-label="Document type">
 					{#each documentTypes as type}
 						<button
@@ -248,6 +257,19 @@
 								'Credits, version, and O*NET attribution',
 								toggleFooter,
 							)}
+							{@render menuItem('How it works', 'Steps, privacy, formats, and common questions', showAbout)}
+							<a
+								href="https://www.toolsmith.online/"
+								target="_blank"
+								rel="noopener noreferrer"
+								role="menuitem"
+								tabindex="-1"
+								class="menu-item block w-full rounded-md text-left hover:bg-gray-100 focus:bg-blue-50 focus:outline-none"
+								onclick={() => closeMenu()}
+							>
+								<span class="block text-sm font-medium text-gray-900">More free tools</span>
+								<span class="block text-xs text-gray-500">Other tools from Toolsmith</span>
+							</a>
 						</div>
 						<div class="my-1 border-t border-gray-200" role="separator"></div>
 						<div role="group" aria-labelledby="header-menu-data">

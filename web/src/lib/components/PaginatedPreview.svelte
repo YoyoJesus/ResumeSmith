@@ -177,7 +177,7 @@
 	</div>
 	<div
 		bind:this={scroller}
-		class="min-h-0 w-full flex-1 overflow-auto"
+		class="min-h-0 w-full flex-1 overflow-auto lg:overscroll-contain"
 		role="region"
 		aria-label={`${documentLabel} page ${pageIndex + 1}`}
 	>
