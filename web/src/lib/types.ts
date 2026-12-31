@@ -158,10 +158,10 @@ export type DocumentType = 'resume' | 'cv';
 
 export const documentTypes: DocumentType[] = ['resume', 'cv'];
 
-export const documentTypeLabels: Record<DocumentType, string> = {
-	resume: 'Resume',
-	cv: 'Academic CV',
-};
+export const documentTypeOptions: { id: DocumentType; label: string }[] = [
+	{ id: 'resume', label: 'Resume' },
+	{ id: 'cv', label: 'Academic CV' },
+];
 
 export interface FontFamilies {
 	heading: string;

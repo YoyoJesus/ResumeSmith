@@ -3,7 +3,7 @@
 	the left, a centered credits block on the right. Below lg the two groups stack so nothing overflows a phone viewport.
 
 	The footer is open by default and can be hidden completely to give the panels more room. Hidden, it renders
-	nothing; the header's More menu brings it back, so hiding moves focus to that menu button.
+	nothing; the header's More menu brings it back, so onHide moves focus to that menu button.
 
 	The O*NET badge and credit line are required attribution using the official markup: do not reword the text or
 	restyle the badge.
@@ -17,11 +17,7 @@
 <script lang="ts">
 	import { footerStore } from '$lib/footer-store';
 
-	function hide() {
-		footerStore.toggle();
-		footerStore.saveToStorage();
-		document.querySelector<HTMLElement>('[aria-controls="header-more-menu"]')?.focus();
-	}
+	let { onHide }: { onHide: () => void } = $props();
 
 	// Applied through the snippet so every inline external link looks alike.
 	const linkClass =
@@ -107,7 +103,7 @@
 			<button
 				type="button"
 				class="inline-flex shrink-0 items-center gap-1 self-end rounded-full border border-gray-200 bg-white px-2.5 py-1 text-[11px] font-medium text-gray-600 hover:border-gray-300 hover:bg-gray-50 hover:text-gray-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 lg:self-center"
-				onclick={hide}
+				onclick={onHide}
 			>
 				<svg
 					aria-hidden="true"

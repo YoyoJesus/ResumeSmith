@@ -136,6 +136,7 @@
 	.size-stepper {
 		display: inline-flex;
 		align-items: stretch;
+		height: 2.625rem;
 		overflow: hidden;
 		border: 1px solid var(--color-gray-300);
 		border-radius: 0.375rem;
@@ -179,21 +180,15 @@
 		outline-offset: -2px;
 	}
 
-	.size-stepper .step-btn:disabled {
-		color: var(--color-gray-300);
-		cursor: not-allowed;
-	}
-
 	/* Mirrors the global input selector so these resets win on specificity. */
 	.size-stepper input.size-input:not([type='checkbox']):not([type='color']):not([type='range']) {
-		width: 3rem;
-		padding: 0.375rem 0 0.375rem 0.25rem;
+		width: 3.5rem;
+		padding: 0.5rem 0 0.5rem 0.75rem;
 		border: 0;
 		border-radius: 0;
 		box-shadow: none;
 		text-align: right;
 		font-family: var(--font-mono);
-		font-size: 0.875rem;
 	}
 
 	.size-unit {

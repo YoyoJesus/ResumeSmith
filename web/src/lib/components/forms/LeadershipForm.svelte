@@ -1,10 +1,10 @@
 <script lang="ts">
+	import { EntryCard } from 'smithui';
 	import type { ResumeData } from '$lib/types';
 	import { generateId } from '$lib/resume-utils';
 	import { aiFilled, clearHighlight } from '$lib/ai-highlight';
 	import { moveWithHighlights } from '$lib/reorder';
 	import { locationsList } from '$lib/suggestion-state.svelte';
-	import EntryCard from '../EntryCard.svelte';
 	import DateRange from '../DateRange.svelte';
 	import BulletEditor from '../BulletEditor.svelte';
 	import ComboBox from '../ComboBox.svelte';

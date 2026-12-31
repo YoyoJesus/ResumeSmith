@@ -203,7 +203,7 @@
 				<button
 					type="button"
 					disabled={isBusy}
-					class="w-full rounded-lg border-2 border-dashed p-7 text-center transition-colors disabled:cursor-wait {dragOver
+					class="w-full rounded-lg border-2 border-dashed p-7 text-center transition-colors disabled:cursor-wait! disabled:opacity-100! {dragOver
 						? 'border-purple-500 bg-purple-50'
 						: 'border-gray-300 hover:border-gray-400'}"
 					ondragover={(event) => {
