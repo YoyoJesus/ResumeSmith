@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { Server } from '../.svelte-kit/output/server/index.js';
 import { manifest } from '../.svelte-kit/output/server/manifest.js';
@@ -28,3 +29,15 @@ for (const [path, method, status, code] of [
 		assert.equal((await response.json()).error.code, code);
 	});
 }
+
+test('prerendered home page has its metadata and copy without JavaScript', async () => {
+	const html = await readFile(new URL('../.svelte-kit/output/prerendered/pages/index.html', import.meta.url), 'utf8');
+	assert.equal(html.match(/<title>/g)?.length, 1);
+	assert.match(html, /<title>Free Resume Builder with PDF Export \| ResumeSmith<\/title>/);
+	assert.match(html, /<link rel="canonical" href="https:\/\/resume\.toolsmith\.online\/"/);
+	assert.match(html, /<script type="application\/ld\+json">/);
+	const headings = [...html.matchAll(/<h1[^>]*>(.*?)<\/h1>/g)].map((match) => match[1]);
+	assert.deepEqual(headings, ['Free resume builder']);
+	assert.match(html, /What do the AI features send\?/);
+	assert.match(html, /src="\/sample-resume\.webp"/);
+});

@@ -78,6 +78,7 @@
 						<span class="sr-only">Version:</span>
 						{__APP_VERSION__}
 					</span>
+					{@render external('https://www.toolsmith.online/', 'More free tools')}
 				</p>
 				<p class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 lg:justify-center">
 					<span>by {@render external('https://asternberg.xyz', 'Austin Sternberg')}</span>
