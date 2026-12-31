@@ -40,6 +40,7 @@
 	} from '$lib/clear-browser-data';
 	import { hasSeenStarPrompt, isResumeMostlyFilled, markStarPromptSeen } from '$lib/star-prompt';
 
+	import MobileWarning from '$lib/components/MobileWarning.svelte';
 	import PageMeta from '$lib/components/PageMeta.svelte';
 	import AboutSection from '$lib/components/AboutSection.svelte';
 	import AppHeader from '$lib/components/AppHeader.svelte';
@@ -281,7 +282,11 @@
 	];
 </script>
 
-<PageMeta />
+<PageMeta
+	title="Free Resume Builder with PDF Export | ResumeSmith"
+	description="Build a resume or academic CV in your browser with a live preview and free PDF export. No account needed. Optional AI import and job tailoring."
+/>
+<MobileWarning />
 
 <svelte:window onhashchange={() => (jobId = jobIdFromHash(location.hash))} />
 
