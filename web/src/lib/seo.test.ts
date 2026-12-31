@@ -49,10 +49,10 @@ describe('search metadata', () => {
 it('keeps the Toolsmith link on the page when the footer is hidden', () => {
 	(globalThis as { __APP_VERSION__?: string }).__APP_VERSION__ = 'Test';
 	const link = 'href="https://www.toolsmith.online/"';
-	expect(render(AppFooter).body).toContain(link);
+	expect(render(AppFooter, { props: { onHide: () => {} } }).body).toContain(link);
 	footerStore.toggle();
 	try {
-		expect(render(AppFooter).body).not.toContain(link);
+		expect(render(AppFooter, { props: { onHide: () => {} } }).body).not.toContain(link);
 		expect(render(AboutSection).body).toContain(link);
 	} finally {
 		footerStore.reset();
