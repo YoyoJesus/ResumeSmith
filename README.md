@@ -82,7 +82,7 @@ Everything after the marker is replaced with generated content, and the template
 
 ## Deployment
 
-The app targets Vercel Hobby with `web/` as the project root. Set `OPENAI_API_KEY` and `ONET_API_KEY` in the Vercel project for the features that need them.
+The app targets Vercel Hobby with `web/` as the project root. Set `OPENAI_API_KEY` and `ONET_API_KEY` in the Vercel project for the features that need them. The Vercel build compresses the Typst WebAssembly files with `web/scripts/compress-wasm.mjs`, and `web/vercel.json` serves them with `Content-Encoding: br`.
 
 API safeguards:
 
