@@ -59,46 +59,48 @@
 					onclick={() => removeSection(section.id)}>Remove section</button
 				>
 			</div>
-			{#each section.entries as entry, ei (entry.id)}
-				{@const path = `customSections.${si}.entries.${ei}`}
-				<EntryCard
-					index={ei}
-					count={section.entries.length}
-					label={`entry ${ei + 1} in ${section.heading || 'custom section'}`}
-					onMove={(direction) =>
-						(section.entries = moveWithHighlights(section.entries, `customSections.${si}.entries`, ei, direction))}
-					onRemove={() => removeEntry(si, entry.id)}
-				>
-					<div class="editor-grid editor-grid-wide">
-						<div>
-							<label for="custom-{entry.id}-title">Title</label>
-							<input
-								id="custom-{entry.id}-title"
-								type="text"
-								bind:value={entry.title}
-								placeholder="Example Foundation Research Grant ($50,000)"
-								class:ai-filled={aiFilled.has(`${path}.title`)}
-								oninput={() => clearHighlight(`${path}.title`)}
-							/>
+			<div class="editor-form">
+				{#each section.entries as entry, ei (entry.id)}
+					{@const path = `customSections.${si}.entries.${ei}`}
+					<EntryCard
+						index={ei}
+						count={section.entries.length}
+						label={`entry ${ei + 1} in ${section.heading || 'custom section'}`}
+						onMove={(direction) =>
+							(section.entries = moveWithHighlights(section.entries, `customSections.${si}.entries`, ei, direction))}
+						onRemove={() => removeEntry(si, entry.id)}
+					>
+						<div class="editor-grid editor-grid-wide">
+							<div>
+								<label for="custom-{entry.id}-title">Title</label>
+								<input
+									id="custom-{entry.id}-title"
+									type="text"
+									bind:value={entry.title}
+									placeholder="Example Foundation Research Grant ($50,000)"
+									class:ai-filled={aiFilled.has(`${path}.title`)}
+									oninput={() => clearHighlight(`${path}.title`)}
+								/>
+							</div>
+							<div>
+								<label for="custom-{entry.id}-date">Date (optional)</label>
+								<input
+									id="custom-{entry.id}-date"
+									type="text"
+									bind:value={entry.date}
+									placeholder="2021 - 2024"
+									class:ai-filled={aiFilled.has(`${path}.date`)}
+									oninput={() => clearHighlight(`${path}.date`)}
+								/>
+							</div>
 						</div>
-						<div>
-							<label for="custom-{entry.id}-date">Date (optional)</label>
-							<input
-								id="custom-{entry.id}-date"
-								type="text"
-								bind:value={entry.date}
-								placeholder="2021 - 2024"
-								class:ai-filled={aiFilled.has(`${path}.date`)}
-								oninput={() => clearHighlight(`${path}.date`)}
-							/>
-						</div>
-					</div>
-					<BulletEditor bind:bullets={entry.bullets} label="Details" path={`${path}.bullets`} />
-				</EntryCard>
-			{/each}
-			{#if section.entries.length === 0}<p class="editor-empty">No entries in this section yet.</p>{/if}
-			<div>
-				<button class="editor-action" onclick={() => addEntry(si)}>+ Add entry</button>
+						<BulletEditor bind:bullets={entry.bullets} label="Details" path={`${path}.bullets`} />
+					</EntryCard>
+				{/each}
+				{#if section.entries.length === 0}<p class="editor-empty">No entries in this section yet.</p>{/if}
+				<div>
+					<button class="editor-action editor-add" onclick={() => addEntry(si)}>+ Add entry</button>
+				</div>
 			</div>
 		</div>
 	{/each}

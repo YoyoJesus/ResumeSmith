@@ -147,7 +147,15 @@
 		);
 		jobId = jobIdFromHash(location.hash);
 		hydrated = true;
+		const ignoreRepeatedRemoveKeydown = (event: KeyboardEvent) => {
+			if (event.key !== 'Enter' || !event.repeat || !(event.target instanceof Element)) return;
+			if (!event.target.closest('button.remove')) return;
+			event.preventDefault();
+			event.stopImmediatePropagation();
+		};
+		document.addEventListener('keydown', ignoreRepeatedRemoveKeydown, true);
 		return () => {
+			document.removeEventListener('keydown', ignoreRepeatedRemoveKeydown, true);
 			previewScheduler.dispose();
 			unsub();
 			unsubTemplates.forEach((unsubscribe) => unsubscribe());
